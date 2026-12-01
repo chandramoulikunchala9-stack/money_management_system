@@ -36,3 +36,15 @@ never writes the key to logs, preferences, exports, or source control.
 
 Schema changes must increment `AppConstants.databaseSchemaVersion` and add a
 tested Drift migration before release.
+
+## Export and restore
+
+The portable backup format stores a versioned ledger snapshot protected by
+AES-256-GCM. Its key is derived from the backup passphrase using PBKDF2-SHA256
+with a random salt. The snapshot excludes the device database key, API keys,
+raw SMS bodies, Android lock settings, and SMS inbox checkpoints. Restore
+validates the format and foreign keys in a transaction before committing.
+
+CSV is a transaction interchange format. It imports ordinary debit, credit,
+and refund rows, skips duplicate IDs, and skips paired transfers because their
+account links require a full backup. CSV and PDF exports are readable files.

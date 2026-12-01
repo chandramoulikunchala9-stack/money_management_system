@@ -29,8 +29,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
   void _append(String role, String text) {
     setState(() => _messages.add((role: role, text: text)));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _scroll.hasClients)
+      if (mounted && _scroll.hasClients) {
         _scroll.jumpTo(_scroll.position.maxScrollExtent);
+      }
     });
   }
 
@@ -52,8 +53,9 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           .firstOrNull;
       if (settings?.cloudEnabled != true ||
           provider == null ||
-          result.aggregates.isEmpty)
+          result.aggregates.isEmpty) {
         return;
+      }
       final send = await showDialog<bool>(
         context: context,
         builder: (context) => AlertDialog(
@@ -84,11 +86,12 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
           .explain(settings!.model!, key, question, result.aggregates);
       if (mounted) _append('Cloud explanation', explanation);
     } on Object {
-      if (mounted)
+      if (mounted) {
         _append(
           'Assistant',
           'This request could not be completed. Try again or check your cloud settings.',
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -296,15 +299,17 @@ class _AssistantSettingsFormState
               onDeviceEnabled: Value(_learning),
             ),
           );
-      if (mounted)
+      if (mounted) {
         messenger.showSnackBar(
           const SnackBar(content: Text('Assistant settings saved.')),
         );
+      }
     } on Object {
-      if (mounted)
+      if (mounted) {
         messenger.showSnackBar(
           const SnackBar(content: Text('Could not save assistant settings.')),
         );
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -348,12 +353,13 @@ class _AssistantSettingsFormState
           onChanged: _busy
               ? null
               : (value) {
-                  if (value != null)
+                  if (value != null) {
                     setState(() {
                       _provider = value;
                       _model.clear();
                       _key.clear();
                     });
+                  }
                 },
         ),
         const SizedBox(height: 12),

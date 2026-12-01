@@ -4,11 +4,11 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 ## Current state
 
-**Overall:** Core finance and advanced planning implemented. Android SMS verification remains open.
+**Overall:** App features are implemented. Android device and release verification are in progress.
 
-**Roadmap progress:** 26 / 39 tasks complete
+**Roadmap progress:** 32 / 39 tasks complete
 
-**Active slice:** App lock, encrypted backup, exports, and Android release verification
+**Active slice:** Isolated Android integration test and release verification
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -39,7 +39,7 @@ tests, documentation, and static analysis pass.
 
 ### Phase 2 — SMS Intelligence
 
-- [ ] P2.1 Native Android SMS integration
+- [x] P2.1 Native Android SMS integration and APK packaging
 - [ ] P2.2 Historical SMS scanning
 - [x] P2.3 Bank-specific parsing rules
 - [x] P2.4 Duplicate detection
@@ -68,31 +68,35 @@ tests, documentation, and static analysis pass.
 ### Phase 5 — Security & Data Management
 
 - [x] P5.1 Database encryption
-- [ ] P5.2 Biometric authentication
-- [ ] P5.3 Local backup and restore
-- [ ] P5.4 CSV import and export
-- [ ] P5.5 PDF financial reports
-- [ ] P5.6 Privacy controls
+- [ ] P5.2 Biometric authentication (implemented, device authentication check pending)
+- [x] P5.3 Local backup and restore
+- [x] P5.4 CSV import and export
+- [x] P5.5 PDF financial reports
+- [x] P5.6 Privacy controls
 
 ### Phase 6 — Testing & Production Release
 
 - [ ] P6.1 Unit and integration testing
 - [ ] P6.2 Real bank SMS format testing
-- [ ] P6.3 Performance optimization
+- [x] P6.3 Performance optimization (SQLite balance aggregation, bounded file reads, background SMS and backup work)
 - [ ] P6.4 Google Play permission declaration
 - [x] P6.5 Privacy policy draft
 - [ ] P6.6 Signed release APK / AAB
 
 ## Known external gates
 
-- A public Play Store release needs the owner’s Play Console account, SMS/Call
-  Log permission declaration approval, signing/upload key, and listing assets.
+- A public Play Store release needs the owner’s Play Console account, SMS
+  permission declaration approval, signing/upload key, listing assets, and a
+  public privacy policy URL with a publisher contact.
 - Parser accuracy beyond included fixtures needs an anonymized real-bank SMS
   corpus supplied or verified by the owner.
 - On-device classification uses confidence-gated merchant token matching
   from the user's corrections. A separate LiteRT model is not packaged.
 - Live cloud requests require the owner's provider credentials. Flutter tests
   verify the local answer and aggregate-only payload construction.
+- Real SMS inbox/broadcast checks and device authentication require consented
+  Android interaction. The app processes live SMS while its Flutter engine
+  runs and catches up from its scan checkpoint when reopened.
 
 ## Work log
 
@@ -105,12 +109,14 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | `4907c7e` |
 | 2026-12-01 | Budgets, goals, recurring suggestions, card tracking, transfers, and month comparison | Repository tests pass. | `97e76aa` |
 | 2026-12-01 | Assistant, approved aggregates, local classification, and opt-in cloud explanations | Local tests pass. Provider requests require a user API key. | `48e3860` |
-| 2026-12-01 | Android release configuration, Play Console declaration guide, and privacy policy | Prepared. Store submission and signing require publisher inputs. | this commit |
+| 2026-12-01 | Android release configuration, Play Console declaration guide, and privacy policy | Prepared. Store submission and signing require publisher inputs. | `db2e851` |
+| 2026-12-01 | App lock, privacy controls, category creation, encrypted backup, CSV, PDF, and balance optimization | File and finance tests pass. Android lock prompt remains to be verified. | this commit |
 
 ## Next handoff
 
-Verify inbox permissions, scanning, and broadcast delivery on Android.
-SQLite dependency update cleared the reported asset checksum error. A later
-Gradle build hit a native JVM memory allocation error. Retry with the smaller
-Gradle heap and worker cap. ADB reported no connected Android target.
-Finish and check app lock, data exports, and encrypted backup.
+The Android debug APK built and its signature and SMS permissions were
+verified with Android build tools. ADB detected a connected Android phone.
+The isolated integration test uses a separate application ID and an in-memory
+ledger. Run it before the final debug rebuild. See
+[Android release guide](docs/ANDROID_RELEASE.md) for consented SMS, biometric,
+and production signing checks.

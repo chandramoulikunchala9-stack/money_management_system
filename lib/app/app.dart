@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/app/router.dart';
+import 'package:money_matters/core/security/app_lock.dart';
 import 'package:money_matters/core/theme/app_theme.dart';
+import 'package:money_matters/features/settings/presentation/screens/preferences_screen.dart';
 
 class MoneyMattersBootstrap extends ConsumerWidget {
   const MoneyMattersBootstrap({super.key});
@@ -15,8 +17,9 @@ class MoneyMattersBootstrap extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: ref.watch(themePreferenceProvider).value ?? ThemeMode.system,
       routerConfig: router,
+      builder: (context, child) => AppLockGate(child: child!),
     );
   }
 }

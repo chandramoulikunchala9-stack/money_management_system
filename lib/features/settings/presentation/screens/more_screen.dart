@@ -19,6 +19,12 @@ class MoreScreen extends StatelessWidget {
           ),
           const Divider(indent: 72),
           _NavigationItem(
+            icon: Icons.label_outline,
+            title: 'Categories',
+            subtitle: 'Organize expenses and income',
+            onTap: () => context.push('/more/categories'),
+          ),
+          _NavigationItem(
             icon: Icons.sms_outlined,
             title: 'SMS intelligence',
             subtitle: 'Import status, permissions, and review queue',
@@ -37,20 +43,23 @@ class MoreScreen extends StatelessWidget {
             onTap: () => context.push('/more/assistant-settings'),
           ),
           const Divider(indent: 72),
-          const _NavigationItem(
+          _NavigationItem(
             icon: Icons.backup_outlined,
             title: 'Backup and reports',
             subtitle: 'Encrypted backup, CSV, and PDF',
+            onTap: () => context.push('/more/data'),
           ),
-          const _NavigationItem(
+          _NavigationItem(
             icon: Icons.security_outlined,
             title: 'Privacy and security',
             subtitle: 'App lock, biometrics, and data controls',
+            onTap: () => context.push('/more/privacy'),
           ),
-          const _NavigationItem(
+          _NavigationItem(
             icon: Icons.settings_outlined,
             title: 'Preferences',
-            subtitle: 'Appearance, currency, and notifications',
+            subtitle: 'Appearance and ledger currency',
+            onTap: () => context.push('/more/preferences'),
           ),
         ],
       ),

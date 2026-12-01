@@ -9,11 +9,30 @@ import 'package:money_matters/shared/providers/database_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await bootstrap();
-  final database = await openAppDatabase();
-  runApp(
-    ProviderScope(
-      overrides: [databaseProvider.overrideWithValue(database)],
-      child: const SmsLifecycle(child: MoneyMattersBootstrap()),
-    ),
-  );
+  try {
+    final database = await openAppDatabase();
+    runApp(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(database)],
+        child: const SmsLifecycle(child: MoneyMattersBootstrap()),
+      ),
+    );
+  } on Object {
+    runApp(
+      const MaterialApp(
+        title: 'Money Matters',
+        home: Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'The encrypted ledger could not be opened. Restart Money Matters to retry.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

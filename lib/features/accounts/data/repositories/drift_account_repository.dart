@@ -13,46 +13,18 @@ class DriftAccountRepository implements AccountRepository {
 
   @override
   Stream<List<LedgerAccount>> watchAll({bool includeArchived = false}) {
-    final accountQuery = _database.select(_database.accounts).join([
-      leftOuterJoin(
-        _database.transactions,
-        _database.transactions.accountId.equalsExp(_database.accounts.id) &
-            _database.transactions.isExcluded.equals(false) &
-            _database.transactions.status.equals('posted'),
-      ),
-    ])..orderBy([OrderingTerm.asc(_database.accounts.name)]);
-    if (!includeArchived) {
-      accountQuery.where(_database.accounts.isArchived.equals(false));
-    }
-
-    return accountQuery.watch().map((rows) {
-      final accountRows = <String, Account>{};
-      final balances = <String, int>{};
-      for (final result in rows) {
-        final account = result.readTable(_database.accounts);
-        final transaction = result.readTableOrNull(_database.transactions);
-        accountRows.putIfAbsent(account.id, () => account);
-        balances.putIfAbsent(account.id, () => account.openingBalancePaise);
-        if (transaction != null) {
-          balances[account.id] =
-              balances[account.id]! +
-              (transaction.amountPaise * _directionSign(transaction.direction));
-        }
-      }
-      return [
-        for (final account in accountRows.values)
-          _map(account, balances[account.id]!),
-      ];
-    });
+    final clause = includeArchived ? '' : 'WHERE a.is_archived = 0';
+    return _balanceQuery(clause)
+        .watch()
+        .map((rows) => rows.map(_mapBalance).toList());
   }
 
   @override
   Future<LedgerAccount?> getById(String id) async {
-    final query = _database.select(_database.accounts)
-      ..where((table) => table.id.equals(id));
-    final row = await query.getSingleOrNull();
-    if (row == null) return null;
-    return _map(row, await _balanceFor(row.id, row.openingBalancePaise));
+    final row = await _balanceQuery('WHERE a.id = ?', [
+      Variable.withString(id),
+    ]).getSingleOrNull();
+    return row == null ? null : _mapBalance(row);
   }
 
   @override
@@ -112,25 +84,31 @@ class DriftAccountRepository implements AccountRepository {
     );
   }
 
-  Future<int> _balanceFor(String accountId, int openingBalance) async {
-    final rows =
-        await (_database.select(_database.transactions)..where(
-              (table) =>
-                  table.accountId.equals(accountId) &
-                  table.isExcluded.equals(false) &
-                  table.status.equals('posted'),
-            ))
-            .get();
-    return rows.fold<int>(openingBalance, (balance, row) {
-      return balance + (row.amountPaise * _directionSign(row.direction));
-    });
-  }
+  Selectable<QueryRow> _balanceQuery(
+    String where, [
+    List<Variable> variables = const [],
+  ]) => _database.customSelect(
+    '''
+        SELECT a.*, a.opening_balance_paise + COALESCE(SUM(
+          CASE
+            WHEN t.direction IN ('income', 'refund', 'transfer_in') THEN t.amount_paise
+            WHEN t.direction IN ('expense', 'transfer_out') THEN -t.amount_paise
+            ELSE 0
+          END
+        ), 0) AS balance_paise
+        FROM accounts a
+        LEFT JOIN transactions t ON t.account_id = a.id
+          AND t.status = 'posted' AND t.is_excluded = 0 AND t.needs_review = 0
+        $where
+        GROUP BY a.id
+        ORDER BY a.name
+        ''',
+    variables: variables,
+    readsFrom: {_database.accounts, _database.transactions},
+  );
 
-  int _directionSign(String direction) => switch (direction) {
-    'income' || 'refund' || 'transfer_in' => 1,
-    'expense' || 'transfer_out' => -1,
-    _ => 0,
-  };
+  LedgerAccount _mapBalance(QueryRow row) =>
+      _map(_database.accounts.map(row.data), row.read<int>('balance_paise'));
 
   LedgerAccount _map(Account row, int balance) => LedgerAccount(
     id: row.id,
@@ -154,6 +132,11 @@ class DriftAccountRepository implements AccountRepository {
     if (draft.type == AccountType.creditCard &&
         (draft.creditLimitPaise ?? 0) <= 0) {
       throw const FormatException('Enter a credit limit greater than zero.');
+    }
+    for (final day in [draft.statementDay, draft.paymentDueDay]) {
+      if (day != null && (day < 1 || day > 31)) {
+        throw const FormatException('Enter a billing day between 1 and 31.');
+      }
     }
   }
 

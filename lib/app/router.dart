@@ -5,9 +5,13 @@ import 'package:money_matters/features/accounts/presentation/screens/account_for
 import 'package:money_matters/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:money_matters/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:money_matters/features/assistant/presentation/assistant_screen.dart';
+import 'package:money_matters/features/categories/presentation/categories_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:money_matters/features/data_management/presentation/data_screen.dart';
 import 'package:money_matters/features/planning/presentation/plan_screen.dart';
 import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
+import 'package:money_matters/features/settings/presentation/screens/preferences_screen.dart';
+import 'package:money_matters/features/settings/presentation/screens/privacy_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_intelligence_screen.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_review_screen.dart';
@@ -101,6 +105,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) =>
                         const AssistantSettingsScreen(),
+                  ),
+                  GoRoute(
+                    path: 'categories',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const CategoriesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'data',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const DataScreen(),
+                  ),
+                  GoRoute(
+                    path: 'privacy',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const PrivacyScreen(),
+                  ),
+                  GoRoute(
+                    path: 'preferences',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const PreferencesScreen(),
                   ),
                   GoRoute(
                     path: 'accounts',

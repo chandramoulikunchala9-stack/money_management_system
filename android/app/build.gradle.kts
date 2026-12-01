@@ -8,6 +8,8 @@ plugins {
 
 val releaseSigning = Properties()
 val releaseSigningFile = rootProject.file("key.properties")
+val isolatedIntegrationBuild =
+    providers.gradleProperty("moneyMattersIntegration").orNull == "true"
 if (releaseSigningFile.isFile) {
     releaseSigningFile.inputStream().use(releaseSigning::load)
 }
@@ -48,6 +50,11 @@ android {
         }
     }
     buildTypes {
+        debug {
+            if (isolatedIntegrationBuild) {
+                applicationIdSuffix = ".integration"
+            }
+        }
         release {
             signingConfig = signingConfigs.findByName("release")
         }

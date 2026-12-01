@@ -226,9 +226,9 @@ Future<AppDatabase> openAppDatabase({DatabaseKeyService? keyService}) async {
     '${supportDirectory.path}/${AppConstants.databaseFileName}',
   );
   final encryptionKey = await (keyService ?? DatabaseKeyService())
-      .loadOrCreateHexKey();
+      .loadOrCreateHexKey(databaseExists: await file.exists());
 
-  return AppDatabase(
+  final database = AppDatabase(
     NativeDatabase.createInBackground(
       file,
       setup: (database) {
@@ -238,4 +238,11 @@ Future<AppDatabase> openAppDatabase({DatabaseKeyService? keyService}) async {
       },
     ),
   );
+  try {
+    await database.customSelect('SELECT name FROM sqlite_master LIMIT 1').get();
+    return database;
+  } on Object {
+    await database.close();
+    rethrow;
+  }
 }
