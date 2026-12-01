@@ -55,6 +55,7 @@ dependencies:
   csv: ^8.0.0
   dynamic_color: ^2.1.0
   workmanager: ^0.10.10
+  sqlite3: ^3.5.2
 
 dev_dependencies:
   flutter_test:
@@ -85,6 +86,11 @@ flutter:
 
   assets:
     - assets/bank_patterns/
+
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc
 
   # To add assets to your application, add an assets section, like this:
   # assets:

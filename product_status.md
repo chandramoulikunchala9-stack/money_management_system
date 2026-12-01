@@ -6,9 +6,9 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 **Overall:** Phase 1 in progress
 
-**Roadmap progress:** 3 / 39 tasks complete
+**Roadmap progress:** 5 / 39 tasks complete
 
-**Active slice:** Encrypted SQLite schema and core ledger repositories
+**Active slice:** Transaction CRUD and bank account management
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -31,7 +31,7 @@ tests, documentation, and static analysis pass.
 - [x] P1.1 Flutter project initialization
 - [x] P1.2 Clean Architecture setup
 - [x] P1.3 Theme and navigation
-- [ ] P1.4 SQLite database integration
+- [x] P1.4 SQLite database integration
 - [ ] P1.5 Transaction CRUD
 - [ ] P1.6 Bank account management
 - [ ] P1.7 Dashboard and date filters
@@ -67,7 +67,7 @@ tests, documentation, and static analysis pass.
 
 ### Phase 5 — Security & Data Management
 
-- [ ] P5.1 Database encryption
+- [x] P5.1 Database encryption
 - [ ] P5.2 Biometric authentication
 - [ ] P5.3 Local backup and restore
 - [ ] P5.4 CSV import and export
@@ -97,8 +97,9 @@ tests, documentation, and static analysis pass.
 | Date | Feature | Status | Commit |
 | --- | --- | --- | --- |
 | 2026-12-01 | Foundation, architecture, theme, navigation | Complete | this commit |
+| 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | this commit |
 
 ## Next handoff
 
-Implement the Drift schema, encrypted connection, seed categories, and tested
-repositories. Then mark P1.4 complete and record its focused commit.
+Implement account and transaction repositories, complete CRUD screens, and
+test balance and exclusion rules. Then mark P1.5–P1.6 complete.
