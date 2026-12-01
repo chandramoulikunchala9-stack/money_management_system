@@ -6,9 +6,9 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 **Overall:** Core finance and advanced planning implemented. Android SMS verification remains open.
 
-**Roadmap progress:** 19 / 39 tasks complete
+**Roadmap progress:** 25 / 39 tasks complete
 
-**Active slice:** Offline assistant, optional cloud providers, and data management
+**Active slice:** App lock, encrypted backup, exports, and Android release verification
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -58,12 +58,12 @@ tests, documentation, and static analysis pass.
 
 ### Phase 4 — Hybrid AI Integration
 
-- [ ] P4.1 AI provider abstraction
-- [ ] P4.2 On-device classification
-- [ ] P4.3 Cloud AI configuration
-- [ ] P4.4 Financial assistant chat
-- [ ] P4.5 Approved analytics tools
-- [ ] P4.6 AI-generated financial insights
+- [x] P4.1 AI provider abstraction
+- [x] P4.2 On-device classification
+- [x] P4.3 Cloud AI configuration
+- [x] P4.4 Financial assistant chat
+- [x] P4.5 Approved analytics tools
+- [x] P4.6 AI-generated financial insights
 
 ### Phase 5 — Security & Data Management
 
@@ -89,8 +89,10 @@ tests, documentation, and static analysis pass.
   Log permission declaration approval, signing/upload key, and listing assets.
 - Parser accuracy beyond included fixtures needs an anonymized real-bank SMS
   corpus supplied or verified by the owner.
-- On-device model packaging is device- and model-dependent; deterministic
-  local classification remains the offline baseline.
+- On-device classification uses confidence-gated merchant token matching
+  from the user's corrections. A separate LiteRT model is not packaged.
+- Live cloud requests require the owner's provider credentials. Flutter tests
+  verify the local answer and aggregate-only payload construction.
 
 ## Work log
 
@@ -102,6 +104,7 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | Live dashboard, date filters, and analytics | Complete | this commit |
 | 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | this commit |
 | 2026-12-01 | Budgets, goals, recurring suggestions, card tracking, transfers, and month comparison | Repository tests pass. | this commit |
+| 2026-12-01 | Assistant, approved aggregates, local classification, and opt-in cloud explanations | Local tests pass. Provider requests require a user API key. | this commit |
 
 ## Next handoff
 
@@ -109,4 +112,4 @@ Verify inbox permissions, scanning, and broadcast delivery on Android.
 SQLite dependency update cleared the reported asset checksum error. A later
 Gradle build hit a native JVM memory allocation error. Retry with the smaller
 Gradle heap and worker cap. ADB reported no connected Android target.
-Finish the assistant, app lock, data exports, and encrypted backup.
+Finish and check app lock, data exports, and encrypted backup.

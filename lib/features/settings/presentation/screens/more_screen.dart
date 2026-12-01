@@ -24,10 +24,17 @@ class MoreScreen extends StatelessWidget {
             subtitle: 'Import status, permissions, and review queue',
             onTap: () => context.push('/more/sms'),
           ),
-          const _NavigationItem(
+          _NavigationItem(
             icon: Icons.auto_awesome_outlined,
-            title: 'AI assistant settings',
-            subtitle: 'Local intelligence and optional cloud provider',
+            title: 'Assistant',
+            subtitle: 'Ask questions about your ledger',
+            onTap: () => context.push('/more/assistant'),
+          ),
+          _NavigationItem(
+            icon: Icons.tune,
+            title: 'Assistant settings',
+            subtitle: 'On-device learning and optional cloud provider',
+            onTap: () => context.push('/more/assistant-settings'),
           ),
           const Divider(indent: 72),
           const _NavigationItem(

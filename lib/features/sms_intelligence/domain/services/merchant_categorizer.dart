@@ -16,13 +16,47 @@ class MerchantCategorizer {
               ..where((table) => table.isActive.equals(true))
               ..orderBy([(table) => OrderingTerm.desc(table.priority)]))
             .get();
+    final merchant = parsed.merchant?.trim().toLowerCase();
     for (final rule in rules) {
       final matches = switch (rule.matchType) {
-        'exact' => searchable.trim() == rule.pattern.toLowerCase().trim(),
+        'exact' => merchant == rule.pattern.toLowerCase().trim(),
         'regex' => _safeRegex(rule.pattern, searchable),
+        'learned' => false,
         _ => searchable.contains(rule.pattern.toLowerCase()),
       };
       if (matches) return rule.categoryId;
+    }
+
+    final ai = await _database.select(_database.aiSettings).getSingle();
+    if (merchant != null && ai.onDeviceEnabled) {
+      final tokens = _tokens(merchant);
+      final scores = <String, double>{};
+      for (final sample in rules.where((rule) => rule.matchType == 'learned')) {
+        final sampleTokens = _tokens(sample.pattern);
+        if (sampleTokens.isEmpty || tokens.isEmpty) continue;
+        final score =
+            tokens.intersection(sampleTokens).length /
+            tokens.union(sampleTokens).length;
+        if (score >= 0.67 && score > (scores[sample.categoryId] ?? 0)) {
+          scores[sample.categoryId] = score;
+        }
+      }
+      final ranked = scores.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
+      final best = ranked.firstOrNull;
+      final expectedKind = parsed.direction?.isCredit == true
+          ? 'income'
+          : 'expense';
+      if (best != null &&
+          (ranked.length == 1 || best.value > ranked[1].value)) {
+        final category =
+            await (_database.select(_database.categories)..where(
+                  (row) =>
+                      row.id.equals(best.key) & row.kind.equals(expectedKind),
+                ))
+                .getSingleOrNull();
+        if (category != null) return category.id;
+      }
     }
 
     if (parsed.direction == TransactionDirection.refund) return 'income-refund';
@@ -75,4 +109,10 @@ class MerchantCategorizer {
       return false;
     }
   }
+
+  Set<String> _tokens(String name) =>
+      RegExp(r'[a-z]{3,}')
+          .allMatches(name.toLowerCase())
+          .map((match) => match[0]!)
+          .toSet();
 }

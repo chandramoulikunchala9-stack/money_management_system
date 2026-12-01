@@ -4,17 +4,18 @@ import 'package:go_router/go_router.dart';
 import 'package:money_matters/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:money_matters/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:money_matters/features/analytics/presentation/screens/analytics_screen.dart';
+import 'package:money_matters/features/assistant/presentation/assistant_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
-import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/planning/presentation/plan_screen.dart';
+import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_intelligence_screen.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_review_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_detail_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_form_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transactions_screen.dart';
-
 import 'package:money_matters/features/transactions/presentation/screens/transfer_screen.dart';
+
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -41,11 +42,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const TransactionsScreen(),
                 routes: [
                   GoRoute(
-                  GoRoute(
                     path: 'transfer',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const TransferScreen(),
                   ),
+                  GoRoute(
                     path: 'add',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const TransactionFormLoader(),
@@ -90,6 +91,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                 path: '/more',
                 builder: (context, state) => const MoreScreen(),
                 routes: [
+                  GoRoute(
+                    path: 'assistant',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const AssistantScreen(),
+                  ),
+                  GoRoute(
+                    path: 'assistant-settings',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) =>
+                        const AssistantSettingsScreen(),
+                  ),
                   GoRoute(
                     path: 'accounts',
                     parentNavigatorKey: _rootNavigatorKey,

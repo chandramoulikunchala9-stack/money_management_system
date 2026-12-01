@@ -52,32 +52,60 @@ class DriftTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<void> update(String id, TransactionDraft draft) async {
-    _validate(draft);
-    await (_database.update(
-      _database.transactions,
-    )..where((table) => table.id.equals(id))).write(
-      TransactionsCompanion(
-        accountId: Value(draft.accountId),
-        categoryId: Value(draft.categoryId),
-        amountPaise: Value(draft.amountPaise),
-        direction: Value(draft.direction.value),
-        status: Value(draft.status),
-        description: Value(draft.description.trim()),
-        note: Value(_clean(draft.note)),
-        isExcluded: Value(draft.isExcluded),
-        needsReview: const Value(false),
-        occurredAt: Value(draft.occurredAt),
-        updatedAt: Value(DateTime.now()),
-      ),
-    );
-  }
+  Future<void> update(String id, TransactionDraft draft) =>
+      _database.transaction(() async {
+        _validate(draft);
+        final before = await getById(id);
+        if (before == null || before.transferGroupId != null) {
+          throw const FormatException('This entry is unavailable for editing.');
+        }
+        await (_database.update(_database.transactions)..where(
+              (table) => table.id.equals(id) & table.transferGroupId.isNull(),
+            ))
+            .write(
+              TransactionsCompanion(
+                accountId: Value(draft.accountId),
+                categoryId: Value(draft.categoryId),
+                amountPaise: Value(draft.amountPaise),
+                direction: Value(draft.direction.value),
+                status: Value(draft.status),
+                description: Value(draft.description.trim()),
+                note: Value(_clean(draft.note)),
+                isExcluded: Value(draft.isExcluded),
+                needsReview: const Value(false),
+                occurredAt: Value(draft.occurredAt),
+                updatedAt: Value(DateTime.now()),
+              ),
+            );
+        if (before.merchantId != null &&
+            before.merchantName != null &&
+            draft.categoryId != null &&
+            before.categoryId != draft.categoryId) {
+          final settings = await _database
+              .select(_database.aiSettings)
+              .getSingle();
+          if (settings.onDeviceEnabled) {
+            await _database
+                .into(_database.merchantRules)
+                .insertOnConflictUpdate(
+                  MerchantRulesCompanion.insert(
+                    id: before.merchantId!,
+                    pattern: before.merchantName!,
+                    categoryId: draft.categoryId!,
+                    merchantId: Value(before.merchantId),
+                    matchType: const Value('learned'),
+                  ),
+                );
+          }
+        }
+      });
 
   @override
   Future<void> delete(String id) async {
-    await (_database.delete(
-      _database.transactions,
-    )..where((table) => table.id.equals(id))).go();
+    await (_database.delete(_database.transactions)..where(
+          (table) => table.id.equals(id) & table.transferGroupId.isNull(),
+        ))
+        .go();
   }
 
   JoinedSelectStatement<HasResultSet, dynamic> _joinedQuery({
