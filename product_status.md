@@ -6,9 +6,9 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 **Overall:** Phase 1 in progress
 
-**Roadmap progress:** 7 / 39 tasks complete
+**Roadmap progress:** 9 / 39 tasks complete
 
-**Active slice:** Live dashboard, date filters, and core analytics
+**Active slice:** Native SMS intelligence and review workflow
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -34,8 +34,8 @@ tests, documentation, and static analysis pass.
 - [x] P1.4 SQLite database integration
 - [x] P1.5 Transaction CRUD
 - [x] P1.6 Bank account management
-- [ ] P1.7 Dashboard and date filters
-- [ ] P1.8 Basic financial analytics
+- [x] P1.7 Dashboard and date filters
+- [x] P1.8 Basic financial analytics
 
 ### Phase 2 — SMS Intelligence
 
@@ -99,8 +99,9 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | Foundation, architecture, theme, navigation | Complete | this commit |
 | 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | this commit |
 | 2026-12-01 | Account management and transaction CRUD | Complete | this commit |
+| 2026-12-01 | Live dashboard, date filters, and analytics | Complete | this commit |
 
 ## Next handoff
 
-Connect the dashboard and Insights tab to repository-backed weekly, monthly,
-yearly, and custom-date aggregates. Complete P1.7–P1.8 with chart tests.
+Implement native historical/live SMS transport, deterministic parsers,
+deduplication, categorization, and the review queue for Phase 2.

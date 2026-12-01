@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_matters/features/accounts/presentation/screens/account_form_screen.dart';
 import 'package:money_matters/features/accounts/presentation/screens/accounts_screen.dart';
+import 'package:money_matters/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
@@ -76,12 +77,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/insights',
-                builder: (context, state) => const FeaturePlaceholderScreen(
-                  title: 'Insights',
-                  description:
-                      'Explore cash flow, categories, and financial trends.',
-                  icon: Icons.insights_outlined,
-                ),
+                builder: (context, state) => const AnalyticsScreen(),
               ),
             ],
           ),
