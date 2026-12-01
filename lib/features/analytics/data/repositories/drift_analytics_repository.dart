@@ -36,6 +36,7 @@ class DriftAnalyticsRepository implements AnalyticsRepository {
           ..where(
             _database.transactions.status.equals('posted') &
                 _database.transactions.isExcluded.equals(false) &
+                _database.transactions.needsReview.equals(false) &
                 _database.transactions.occurredAt.isBiggerOrEqualValue(start) &
                 _database.transactions.occurredAt.isSmallerThanValue(
                   endExclusive,
@@ -84,7 +85,8 @@ class DriftAnalyticsRepository implements AnalyticsRepository {
           colorValue: category?.colorValue ?? 0xFF64748B,
           amountPaise: (existing?.amountPaise ?? 0) + transaction.amountPaise,
         );
-      } else if (direction.isCredit) {
+      } else if (direction == TransactionDirection.income ||
+          direction == TransactionDirection.refund) {
         income += transaction.amountPaise;
         dailyIncome[date] = (dailyIncome[date] ?? 0) + transaction.amountPaise;
       }

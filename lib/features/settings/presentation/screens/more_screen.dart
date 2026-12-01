@@ -18,10 +18,11 @@ class MoreScreen extends StatelessWidget {
             onTap: () => context.push('/more/accounts'),
           ),
           const Divider(indent: 72),
-          const _NavigationItem(
+          _NavigationItem(
             icon: Icons.sms_outlined,
             title: 'SMS intelligence',
             subtitle: 'Import status, permissions, and review queue',
+            onTap: () => context.push('/more/sms'),
           ),
           const _NavigationItem(
             icon: Icons.auto_awesome_outlined,

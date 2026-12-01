@@ -8,6 +8,8 @@ import 'package:money_matters/features/dashboard/presentation/screens/dashboard_
 import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
 import 'package:money_matters/features/shell/presentation/feature_placeholder_screen.dart';
+import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_intelligence_screen.dart';
+import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_review_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_detail_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_form_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transactions_screen.dart';
@@ -103,6 +105,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (context, state) => AccountFormLoader(
                           accountId: state.pathParameters['accountId']!,
                         ),
+                      ),
+                    ],
+                  ),
+                  GoRoute(
+                    path: 'sms',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const SmsIntelligenceScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'review',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const SmsReviewScreen(),
                       ),
                     ],
                   ),

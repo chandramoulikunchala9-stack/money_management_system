@@ -4,11 +4,11 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 ## Current state
 
-**Overall:** Phase 1 in progress
+**Overall:** Phase 1 complete. Phases 2 and 3 in progress.
 
-**Roadmap progress:** 9 / 39 tasks complete
+**Roadmap progress:** 13 / 39 tasks complete
 
-**Active slice:** Native SMS intelligence and review workflow
+**Active slice:** Android SMS verification and advanced finance
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -41,11 +41,11 @@ tests, documentation, and static analysis pass.
 
 - [ ] P2.1 Native Android SMS integration
 - [ ] P2.2 Historical SMS scanning
-- [ ] P2.3 Bank-specific parsing rules
-- [ ] P2.4 Duplicate detection
-- [ ] P2.5 Automatic transaction categorization
+- [x] P2.3 Bank-specific parsing rules
+- [x] P2.4 Duplicate detection
+- [x] P2.5 Automatic transaction categorization
 - [ ] P2.6 Live SMS processing
-- [ ] P2.7 Transaction review workflow
+- [x] P2.7 Transaction review workflow
 
 ### Phase 3 — Advanced Finance Management
 
@@ -100,8 +100,11 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | this commit |
 | 2026-12-01 | Account management and transaction CRUD | Complete | this commit |
 | 2026-12-01 | Live dashboard, date filters, and analytics | Complete | this commit |
+| 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | this commit |
 
 ## Next handoff
 
-Implement native historical/live SMS transport, deterministic parsers,
-deduplication, categorization, and the review queue for Phase 2.
+Verify inbox permissions, scanning, and broadcast delivery on Android.
+The earlier all-ABI build failed an encrypted SQLite download checksum.
+The dependency is updated and the ARM64 debug build is being retried.
+Implement and test the Plan tab and transfer/card reconciliation.

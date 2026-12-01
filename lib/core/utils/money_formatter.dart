@@ -16,9 +16,17 @@ abstract final class MoneyFormatter {
   }
 
   static int? parseToPaise(String input) {
-    final normalized = input.replaceAll(RegExp(r'[^0-9.]'), '');
-    final value = double.tryParse(normalized);
-    if (value == null) return null;
-    return (value * 100).round();
+    final normalized = input
+        .trim()
+        .replaceFirst('₹', '')
+        .trim()
+        .replaceAll(',', '');
+    final match = RegExp(r'^(-?)(\d{1,12})(?:\.(\d{0,2}))?$')
+        .firstMatch(normalized);
+    if (match == null) return null;
+    final paise =
+        int.parse(match[2]!) * 100 +
+        int.parse((match[3] ?? '').padRight(2, '0'));
+    return match[1] == '-' ? -paise : paise;
   }
 }

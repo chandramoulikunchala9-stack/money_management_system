@@ -115,6 +115,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
         direction: _direction,
         description: _descriptionController.text,
         note: _noteController.text,
+        status: widget.initial?.status ?? 'posted',
         isExcluded: _isExcluded,
         occurredAt: _occurredAt,
       );
