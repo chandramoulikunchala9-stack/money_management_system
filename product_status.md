@@ -6,7 +6,7 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 **Overall:** Core finance and advanced planning implemented. Android SMS verification remains open.
 
-**Roadmap progress:** 25 / 39 tasks complete
+**Roadmap progress:** 26 / 39 tasks complete
 
 **Active slice:** App lock, encrypted backup, exports, and Android release verification
 
@@ -80,7 +80,7 @@ tests, documentation, and static analysis pass.
 - [ ] P6.2 Real bank SMS format testing
 - [ ] P6.3 Performance optimization
 - [ ] P6.4 Google Play permission declaration
-- [ ] P6.5 Privacy policy
+- [x] P6.5 Privacy policy draft
 - [ ] P6.6 Signed release APK / AAB
 
 ## Known external gates
@@ -98,13 +98,14 @@ tests, documentation, and static analysis pass.
 
 | Date | Feature | Status | Commit |
 | --- | --- | --- | --- |
-| 2026-12-01 | Foundation, architecture, theme, navigation | Complete | this commit |
-| 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | this commit |
-| 2026-12-01 | Account management and transaction CRUD | Complete | this commit |
-| 2026-12-01 | Live dashboard, date filters, and analytics | Complete | this commit |
-| 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | this commit |
-| 2026-12-01 | Budgets, goals, recurring suggestions, card tracking, transfers, and month comparison | Repository tests pass. | this commit |
-| 2026-12-01 | Assistant, approved aggregates, local classification, and opt-in cloud explanations | Local tests pass. Provider requests require a user API key. | this commit |
+| 2026-12-01 | Foundation, architecture, theme, navigation | Complete | `48afdf3` |
+| 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | `d6caa3f` |
+| 2026-12-01 | Account management and transaction CRUD | Complete | `0ce5bfc` |
+| 2026-12-01 | Live dashboard, date filters, and analytics | Complete | `2268f8d` |
+| 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | `4907c7e` |
+| 2026-12-01 | Budgets, goals, recurring suggestions, card tracking, transfers, and month comparison | Repository tests pass. | `97e76aa` |
+| 2026-12-01 | Assistant, approved aggregates, local classification, and opt-in cloud explanations | Local tests pass. Provider requests require a user API key. | `48e3860` |
+| 2026-12-01 | Android release configuration, Play Console declaration guide, and privacy policy | Prepared. Store submission and signing require publisher inputs. | this commit |
 
 ## Next handoff
 
