@@ -1,0 +1,104 @@
+# Money Matters — Product Status
+
+Last updated: 2026-12-01 (Asia/Calcutta)
+
+## Current state
+
+**Overall:** Phase 1 in progress
+
+**Roadmap progress:** 3 / 39 tasks complete
+
+**Active slice:** Encrypted SQLite schema and core ledger repositories
+
+This file is the handoff source for other agents. Update it in the same commit
+as every completed feature. A task is complete only when its implementation,
+tests, documentation, and static analysis pass.
+
+## Architecture decisions
+
+- Android-only Flutter application; Kotlin is used for SMS platform code.
+- Feature-first Clean Architecture with Riverpod providers and GoRouter.
+- Drift/SQLite is the local source of truth; money is stored in integer paise.
+- The core product is offline-first. Cloud AI is optional and disabled by
+  default.
+- Secrets and the database key live in Android secure storage, never source.
+- Material 3 compact navigation bar / expanded navigation rail.
+
+## Roadmap checklist
+
+### Phase 1 — Foundation & Core Finance
+
+- [x] P1.1 Flutter project initialization
+- [x] P1.2 Clean Architecture setup
+- [x] P1.3 Theme and navigation
+- [ ] P1.4 SQLite database integration
+- [ ] P1.5 Transaction CRUD
+- [ ] P1.6 Bank account management
+- [ ] P1.7 Dashboard and date filters
+- [ ] P1.8 Basic financial analytics
+
+### Phase 2 — SMS Intelligence
+
+- [ ] P2.1 Native Android SMS integration
+- [ ] P2.2 Historical SMS scanning
+- [ ] P2.3 Bank-specific parsing rules
+- [ ] P2.4 Duplicate detection
+- [ ] P2.5 Automatic transaction categorization
+- [ ] P2.6 Live SMS processing
+- [ ] P2.7 Transaction review workflow
+
+### Phase 3 — Advanced Finance Management
+
+- [ ] P3.1 Monthly budgets
+- [ ] P3.2 Recurring payments
+- [ ] P3.3 Credit card tracking
+- [ ] P3.4 Internal transfer reconciliation
+- [ ] P3.5 Savings goals
+- [ ] P3.6 Advanced analytics
+
+### Phase 4 — Hybrid AI Integration
+
+- [ ] P4.1 AI provider abstraction
+- [ ] P4.2 On-device classification
+- [ ] P4.3 Cloud AI configuration
+- [ ] P4.4 Financial assistant chat
+- [ ] P4.5 Approved analytics tools
+- [ ] P4.6 AI-generated financial insights
+
+### Phase 5 — Security & Data Management
+
+- [ ] P5.1 Database encryption
+- [ ] P5.2 Biometric authentication
+- [ ] P5.3 Local backup and restore
+- [ ] P5.4 CSV import and export
+- [ ] P5.5 PDF financial reports
+- [ ] P5.6 Privacy controls
+
+### Phase 6 — Testing & Production Release
+
+- [ ] P6.1 Unit and integration testing
+- [ ] P6.2 Real bank SMS format testing
+- [ ] P6.3 Performance optimization
+- [ ] P6.4 Google Play permission declaration
+- [ ] P6.5 Privacy policy
+- [ ] P6.6 Signed release APK / AAB
+
+## Known external gates
+
+- A public Play Store release needs the owner’s Play Console account, SMS/Call
+  Log permission declaration approval, signing/upload key, and listing assets.
+- Parser accuracy beyond included fixtures needs an anonymized real-bank SMS
+  corpus supplied or verified by the owner.
+- On-device model packaging is device- and model-dependent; deterministic
+  local classification remains the offline baseline.
+
+## Work log
+
+| Date | Feature | Status | Commit |
+| --- | --- | --- | --- |
+| 2026-12-01 | Foundation, architecture, theme, navigation | Complete | this commit |
+
+## Next handoff
+
+Implement the Drift schema, encrypted connection, seed categories, and tested
+repositories. Then mark P1.4 complete and record its focused commit.
