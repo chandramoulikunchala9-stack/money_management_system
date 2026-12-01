@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:money_matters/core/utils/money_formatter.dart';
 import 'package:money_matters/features/analytics/domain/entities/analytics_summary.dart';
+import 'package:money_matters/features/analytics/domain/entities/date_range_selection.dart';
 import 'package:money_matters/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:money_matters/features/analytics/presentation/widgets/date_range_selector.dart';
 
@@ -15,6 +16,11 @@ class AnalyticsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final summary = ref.watch(analyticsSummaryProvider);
+    final isMonth =
+        ref.watch(dateRangeProvider).preset == DateRangePreset.month;
+    final previous = isMonth
+        ? ref.watch(previousMonthSummaryProvider).value
+        : null;
     return Scaffold(
       appBar: AppBar(title: const Text('Insights')),
       body: summary.when(
@@ -28,6 +34,23 @@ class AnalyticsScreen extends ConsumerWidget {
             const DateRangeSelector(),
             const SizedBox(height: 28),
             _SummaryHeader(summary: data),
+            if (previous != null) ...[
+              const SizedBox(height: 20),
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.compare_arrows),
+                title: const Text('Spending compared with last month'),
+                subtitle: Text(
+                  'Last month ${MoneyFormatter.format(previous.expensePaise)}',
+                ),
+                trailing: Text(
+                  MoneyFormatter.format(
+                    data.expensePaise - previous.expensePaise,
+                    showSign: true,
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 36),
             Text('Cash flow', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 8),

@@ -34,3 +34,14 @@ final analyticsSummaryProvider = StreamProvider<AnalyticsSummary>((ref) {
       .watch(analyticsRepositoryProvider)
       .watchSummary(start: range.start, endExclusive: range.endExclusive);
 });
+
+final previousMonthSummaryProvider =
+    StreamProvider.autoDispose<AnalyticsSummary>((ref) {
+      final now = DateTime.now();
+      return ref
+          .watch(analyticsRepositoryProvider)
+          .watchSummary(
+            start: DateTime(now.year, now.month - 1),
+            endExclusive: DateTime(now.year, now.month),
+          );
+    });

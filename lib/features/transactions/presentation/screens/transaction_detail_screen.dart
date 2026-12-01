@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:money_matters/core/utils/money_formatter.dart';
+import 'package:money_matters/features/transactions/data/transfer_service.dart';
 import 'package:money_matters/features/transactions/domain/entities/ledger_transaction.dart';
 import 'package:money_matters/features/transactions/presentation/providers/transaction_providers.dart';
 
@@ -31,6 +32,48 @@ class _TransactionDetail extends ConsumerWidget {
   const _TransactionDetail({required this.transaction});
 
   final LedgerTransaction transaction;
+
+  Future<void> _undoTransfer(BuildContext context, WidgetRef ref) async {
+    final manual = transaction.source == 'transfer';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(
+          manual ? 'Remove both transfer entries?' : 'Unmatch these entries?',
+        ),
+        content: Text(
+          manual
+              ? 'Both account balances will be updated.'
+              : 'The debit and credit will return to expenses and income.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(manual ? 'Remove' : 'Unmatch'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) return;
+    try {
+      await ref
+          .read(transferServiceProvider)
+          .undo(transaction.transferGroupId!);
+      if (context.mounted) context.pop();
+    } on Object {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not update the transfer. Try again.'),
+          ),
+        );
+      }
+    }
+  }
 
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
     final confirmed = await showDialog<bool>(
@@ -66,18 +109,30 @@ class _TransactionDetail extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Transaction details'),
         actions: [
-          IconButton(
-            tooltip: 'Edit transaction',
-            onPressed: () =>
-                context.push('/transactions/${transaction.id}/edit'),
-            icon: const Icon(Icons.edit_outlined),
-          ),
+          if (transaction.transferGroupId == null)
+            IconButton(
+              tooltip: 'Edit transaction',
+              onPressed: () =>
+                  context.push('/transactions/${transaction.id}/edit'),
+              icon: const Icon(Icons.edit_outlined),
+            ),
           PopupMenuButton<String>(
             onSelected: (value) {
               if (value == 'delete') _delete(context, ref);
+              if (value == 'undo') _undoTransfer(context, ref);
             },
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'delete', child: Text('Delete')),
+            itemBuilder: (context) => [
+              if (transaction.transferGroupId == null)
+                const PopupMenuItem(value: 'delete', child: Text('Delete'))
+              else
+                PopupMenuItem(
+                  value: 'undo',
+                  child: Text(
+                    transaction.source == 'transfer'
+                        ? 'Remove transfer'
+                        : 'Unmatch transfer',
+                  ),
+                ),
             ],
           ),
         ],

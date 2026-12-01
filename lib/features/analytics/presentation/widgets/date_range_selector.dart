@@ -9,16 +9,17 @@ class DateRangeSelector extends ConsumerWidget {
 
   Future<void> _pickCustomRange(BuildContext context, WidgetRef ref) async {
     final current = ref.read(dateRangeProvider);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final end = current.endInclusive.isAfter(today)
+        ? today
+        : current.endInclusive;
     final result = await showDateRangePicker(
       context: context,
       firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
-      initialDateRange: DateTimeRange(
-        start: current.start,
-        end: current.endInclusive,
-      ),
+      lastDate: today,
+      initialDateRange: DateTimeRange(start: current.start, end: end),
     );
-    if (result != null) {
+    if (result != null && context.mounted) {
       ref.read(dateRangeProvider.notifier).setCustom(result.start, result.end);
     }
   }
@@ -36,13 +37,15 @@ class DateRangeSelector extends ConsumerWidget {
               ButtonSegment(value: DateRangePreset.year, label: Text('Year')),
             ],
             selected: {
-              range.preset == DateRangePreset.custom
-                  ? DateRangePreset.month
-                  : range.preset,
+              if (range.preset != DateRangePreset.custom) range.preset,
             },
+            emptySelectionAllowed: true,
             showSelectedIcon: false,
-            onSelectionChanged: (selection) =>
-                ref.read(dateRangeProvider.notifier).setPreset(selection.first),
+            onSelectionChanged: (selection) {
+              if (selection.isNotEmpty) {
+                ref.read(dateRangeProvider.notifier).setPreset(selection.first);
+              }
+            },
           ),
         ),
         const SizedBox(width: 8),

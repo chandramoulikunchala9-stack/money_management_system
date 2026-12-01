@@ -45,6 +45,8 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
   late final TextEditingController _limitController;
   late AccountType _type;
   var _saving = false;
+  int? _statementDay;
+  int? _dueDay;
 
   @override
   void initState() {
@@ -64,6 +66,8 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
           : (account!.creditLimitPaise! / 100).toStringAsFixed(2),
     );
     _type = account?.type ?? AccountType.bank;
+    _statementDay = account?.statementDay;
+    _dueDay = account?.paymentDueDay;
   }
 
   @override
@@ -91,6 +95,8 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
         creditLimitPaise: _type == AccountType.creditCard
             ? MoneyFormatter.parseToPaise(_limitController.text)
             : null,
+        statementDay: _type == AccountType.creditCard ? _statementDay : null,
+        paymentDueDay: _type == AccountType.creditCard ? _dueDay : null,
       );
       final repository = ref.read(accountRepositoryProvider);
       if (widget.initial == null) {
@@ -165,13 +171,23 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
             const SizedBox(height: 4),
             TextFormField(
               controller: _balanceController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Opening balance',
                 prefixText: '₹ ',
+                helperText: _type == AccountType.creditCard
+                    ? 'Enter existing card debt as a negative balance.'
+                    : null,
               ),
               keyboardType: const TextInputType.numberWithOptions(
                 decimal: true,
+                signed: true,
               ),
+              validator: (value) =>
+                  value != null &&
+                      value.trim().isNotEmpty &&
+                      MoneyFormatter.parseToPaise(value) == null
+                  ? 'Enter a valid balance.'
+                  : null,
             ),
             if (_type == AccountType.creditCard) ...[
               const SizedBox(height: 16),
@@ -189,6 +205,14 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
                     ? 'Enter a credit limit.'
                     : null,
               ),
+              const SizedBox(height: 16),
+              _billingDay(
+                'Statement day',
+                _statementDay,
+                (day) => _statementDay = day,
+              ),
+              const SizedBox(height: 16),
+              _billingDay('Payment due day', _dueDay, (day) => _dueDay = day),
             ],
             const SizedBox(height: 28),
             FilledButton(
@@ -200,4 +224,22 @@ class _AccountFormScreenState extends ConsumerState<AccountFormScreen> {
       ),
     );
   }
+
+  Widget _billingDay(String label, int? initial, ValueChanged<int?> change) =>
+      TextFormField(
+        initialValue: initial?.toString(),
+        decoration: InputDecoration(
+          labelText: label,
+          hintText: 'Optional, 1–31',
+        ),
+        keyboardType: TextInputType.number,
+        onChanged: (value) => change(int.tryParse(value)),
+        validator: (value) {
+          if (value == null || value.isEmpty) return null;
+          final day = int.tryParse(value);
+          return day == null || day < 1 || day > 31
+              ? 'Enter a day from 1 to 31.'
+              : null;
+        },
+      );
 }

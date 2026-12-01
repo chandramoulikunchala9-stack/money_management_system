@@ -33,7 +33,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
     final filter = ref.watch(transactionFilterProvider);
     final transactions = ref.watch(transactionsProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Transactions')),
+      appBar: AppBar(
+        title: const Text('Transactions'),
+        actions: [
+          IconButton(
+            tooltip: 'Record or match account transfer',
+            onPressed: () => context.push('/transactions/transfer'),
+            icon: const Icon(Icons.swap_horiz),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/transactions/add'),
         icon: const Icon(Icons.add),

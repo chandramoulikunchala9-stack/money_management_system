@@ -53,6 +53,12 @@ class _AccountTile extends ConsumerWidget {
         [
           if (account.institution != null) account.institution!,
           account.type.label,
+          if (account.type == AccountType.creditCard &&
+              account.creditLimitPaise != null)
+            'Available credit ${MoneyFormatter.format(account.creditLimitPaise! + account.balancePaise)}',
+          if (account.statementDay != null)
+            'Statement day ${account.statementDay}',
+          if (account.paymentDueDay != null) 'Due day ${account.paymentDueDay}',
         ].join(' · '),
       ),
       trailing: Text(

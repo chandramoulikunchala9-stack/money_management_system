@@ -4,11 +4,11 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 ## Current state
 
-**Overall:** Phase 1 complete. Phases 2 and 3 in progress.
+**Overall:** Core finance and advanced planning implemented. Android SMS verification remains open.
 
-**Roadmap progress:** 13 / 39 tasks complete
+**Roadmap progress:** 19 / 39 tasks complete
 
-**Active slice:** Android SMS verification and advanced finance
+**Active slice:** Offline assistant, optional cloud providers, and data management
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -49,12 +49,12 @@ tests, documentation, and static analysis pass.
 
 ### Phase 3 — Advanced Finance Management
 
-- [ ] P3.1 Monthly budgets
-- [ ] P3.2 Recurring payments
-- [ ] P3.3 Credit card tracking
-- [ ] P3.4 Internal transfer reconciliation
-- [ ] P3.5 Savings goals
-- [ ] P3.6 Advanced analytics
+- [x] P3.1 Monthly budgets
+- [x] P3.2 Recurring payments
+- [x] P3.3 Credit card tracking
+- [x] P3.4 Internal transfer reconciliation
+- [x] P3.5 Savings goals
+- [x] P3.6 Advanced analytics
 
 ### Phase 4 — Hybrid AI Integration
 
@@ -101,10 +101,12 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | Account management and transaction CRUD | Complete | this commit |
 | 2026-12-01 | Live dashboard, date filters, and analytics | Complete | this commit |
 | 2026-12-01 | SMS parsing, import, categorization, and review | Flutter tests pass. Native APK and handset verification pending. | this commit |
+| 2026-12-01 | Budgets, goals, recurring suggestions, card tracking, transfers, and month comparison | Repository tests pass. | this commit |
 
 ## Next handoff
 
 Verify inbox permissions, scanning, and broadcast delivery on Android.
-The earlier all-ABI build failed an encrypted SQLite download checksum.
-The dependency is updated and the ARM64 debug build is being retried.
-Implement and test the Plan tab and transfer/card reconciliation.
+SQLite dependency update cleared the reported asset checksum error. A later
+Gradle build hit a native JVM memory allocation error. Retry with the smaller
+Gradle heap and worker cap. ADB reported no connected Android target.
+Finish the assistant, app lock, data exports, and encrypted backup.

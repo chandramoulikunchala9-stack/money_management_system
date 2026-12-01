@@ -6,14 +6,15 @@ import 'package:money_matters/features/accounts/presentation/screens/accounts_sc
 import 'package:money_matters/features/analytics/presentation/screens/analytics_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
+import 'package:money_matters/features/planning/presentation/plan_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
-import 'package:money_matters/features/shell/presentation/feature_placeholder_screen.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_intelligence_screen.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/screens/sms_review_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_detail_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transaction_form_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transactions_screen.dart';
 
+import 'package:money_matters/features/transactions/presentation/screens/transfer_screen.dart';
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -40,6 +41,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => const TransactionsScreen(),
                 routes: [
                   GoRoute(
+                  GoRoute(
+                    path: 'transfer',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const TransferScreen(),
+                  ),
                     path: 'add',
                     parentNavigatorKey: _rootNavigatorKey,
                     builder: (context, state) => const TransactionFormLoader(),
@@ -66,12 +72,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/plan',
-                builder: (context, state) => const FeaturePlaceholderScreen(
-                  title: 'Plan',
-                  description:
-                      'Budgets, recurring payments, and goals live here.',
-                  icon: Icons.track_changes_outlined,
-                ),
+                builder: (context, state) => const PlanScreen(),
               ),
             ],
           ),
