@@ -67,6 +67,17 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _seedDefaults() async {
     await batch((batch) {
       batch.insertAll(categories, _defaultCategories);
+      final now = DateTime.now();
+      batch.insert(
+        accounts,
+        AccountsCompanion.insert(
+          id: 'cash-account',
+          name: 'Cash',
+          type: const Value('cash'),
+          createdAt: now,
+          updatedAt: now,
+        ),
+      );
       batch.insert(
         aiSettings,
         const AiSettingsCompanion(

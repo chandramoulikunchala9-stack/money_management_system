@@ -6,9 +6,9 @@ Last updated: 2026-12-01 (Asia/Calcutta)
 
 **Overall:** Phase 1 in progress
 
-**Roadmap progress:** 5 / 39 tasks complete
+**Roadmap progress:** 7 / 39 tasks complete
 
-**Active slice:** Transaction CRUD and bank account management
+**Active slice:** Live dashboard, date filters, and core analytics
 
 This file is the handoff source for other agents. Update it in the same commit
 as every completed feature. A task is complete only when its implementation,
@@ -32,8 +32,8 @@ tests, documentation, and static analysis pass.
 - [x] P1.2 Clean Architecture setup
 - [x] P1.3 Theme and navigation
 - [x] P1.4 SQLite database integration
-- [ ] P1.5 Transaction CRUD
-- [ ] P1.6 Bank account management
+- [x] P1.5 Transaction CRUD
+- [x] P1.6 Bank account management
 - [ ] P1.7 Dashboard and date filters
 - [ ] P1.8 Basic financial analytics
 
@@ -98,8 +98,9 @@ tests, documentation, and static analysis pass.
 | --- | --- | --- | --- |
 | 2026-12-01 | Foundation, architecture, theme, navigation | Complete | this commit |
 | 2026-12-01 | Drift schema, defaults, and SQLite encryption | Complete | this commit |
+| 2026-12-01 | Account management and transaction CRUD | Complete | this commit |
 
 ## Next handoff
 
-Implement account and transaction repositories, complete CRUD screens, and
-test balance and exclusion rules. Then mark P1.5–P1.6 complete.
+Connect the dashboard and Insights tab to repository-backed weekly, monthly,
+yearly, and custom-date aggregates. Complete P1.7–P1.8 with chart tests.

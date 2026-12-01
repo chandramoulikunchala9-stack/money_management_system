@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+class MoreScreen extends StatelessWidget {
+  const MoreScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('More')),
+      body: ListView(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        children: [
+          _NavigationItem(
+            icon: Icons.account_balance_outlined,
+            title: 'Accounts',
+            subtitle: 'Bank, cash, wallet, and credit-card balances',
+            onTap: () => context.push('/more/accounts'),
+          ),
+          const Divider(indent: 72),
+          const _NavigationItem(
+            icon: Icons.sms_outlined,
+            title: 'SMS intelligence',
+            subtitle: 'Import status, permissions, and review queue',
+          ),
+          const _NavigationItem(
+            icon: Icons.auto_awesome_outlined,
+            title: 'AI assistant settings',
+            subtitle: 'Local intelligence and optional cloud provider',
+          ),
+          const Divider(indent: 72),
+          const _NavigationItem(
+            icon: Icons.backup_outlined,
+            title: 'Backup and reports',
+            subtitle: 'Encrypted backup, CSV, and PDF',
+          ),
+          const _NavigationItem(
+            icon: Icons.security_outlined,
+            title: 'Privacy and security',
+            subtitle: 'App lock, biometrics, and data controls',
+          ),
+          const _NavigationItem(
+            icon: Icons.settings_outlined,
+            title: 'Preferences',
+            subtitle: 'Appearance, currency, and notifications',
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavigationItem extends StatelessWidget {
+  const _NavigationItem({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      minVerticalPadding: 12,
+      leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
+    );
+  }
+}

@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:money_matters/features/accounts/data/repositories/drift_account_repository.dart';
+import 'package:money_matters/features/accounts/domain/entities/ledger_account.dart';
+import 'package:money_matters/features/accounts/domain/repositories/account_repository.dart';
+import 'package:money_matters/shared/providers/database_provider.dart';
+
+final accountRepositoryProvider = Provider<AccountRepository>(
+  (ref) => DriftAccountRepository(ref.watch(databaseProvider)),
+);
+
+final accountsProvider = StreamProvider<List<LedgerAccount>>(
+  (ref) => ref.watch(accountRepositoryProvider).watchAll(),
+);
+
+final accountProvider = FutureProvider.family<LedgerAccount?, String>(
+  (ref, id) => ref.watch(accountRepositoryProvider).getById(id),
+);

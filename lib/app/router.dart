@@ -1,9 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:money_matters/features/accounts/presentation/screens/account_form_screen.dart';
+import 'package:money_matters/features/accounts/presentation/screens/accounts_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/shell/presentation/app_shell.dart';
 import 'package:money_matters/features/shell/presentation/feature_placeholder_screen.dart';
+import 'package:money_matters/features/transactions/presentation/screens/transaction_detail_screen.dart';
+import 'package:money_matters/features/transactions/presentation/screens/transaction_form_screen.dart';
+import 'package:money_matters/features/transactions/presentation/screens/transactions_screen.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
@@ -28,12 +34,28 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/transactions',
-                builder: (context, state) => const FeaturePlaceholderScreen(
-                  title: 'Transactions',
-                  description:
-                      'Search, review, and manage every debit and credit.',
-                  icon: Icons.receipt_long_outlined,
-                ),
+                builder: (context, state) => const TransactionsScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'add',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const TransactionFormLoader(),
+                  ),
+                  GoRoute(
+                    path: ':transactionId',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => TransactionDetailScreen(
+                      transactionId: state.pathParameters['transactionId']!,
+                    ),
+                  ),
+                  GoRoute(
+                    path: ':transactionId/edit',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => TransactionFormLoader(
+                      transactionId: state.pathParameters['transactionId']!,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -67,12 +89,28 @@ final routerProvider = Provider<GoRouter>((ref) {
             routes: [
               GoRoute(
                 path: '/more',
-                builder: (context, state) => const FeaturePlaceholderScreen(
-                  title: 'More',
-                  description:
-                      'Accounts, automation, privacy, backups, and settings.',
-                  icon: Icons.widgets_outlined,
-                ),
+                builder: (context, state) => const MoreScreen(),
+                routes: [
+                  GoRoute(
+                    path: 'accounts',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const AccountsScreen(),
+                    routes: [
+                      GoRoute(
+                        path: 'add',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => const AccountFormLoader(),
+                      ),
+                      GoRoute(
+                        path: ':accountId/edit',
+                        parentNavigatorKey: _rootNavigatorKey,
+                        builder: (context, state) => AccountFormLoader(
+                          accountId: state.pathParameters['accountId']!,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
