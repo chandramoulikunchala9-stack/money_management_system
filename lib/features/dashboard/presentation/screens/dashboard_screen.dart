@@ -131,11 +131,12 @@ class _DashboardContent extends StatelessWidget {
           if (summary.recentTransactions.isEmpty)
             _EmptyTransactions(onAdd: () => context.push('/transactions/add'))
           else
-            Container(
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
+            Material(
+              color: colors.surfaceContainerLow,
+              clipBehavior: Clip.antiAlias,
+              shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: colors.outlineVariant),
+                side: BorderSide(color: colors.outlineVariant),
               ),
               child: Column(
                 children: [
@@ -168,8 +169,9 @@ class _CashFlowRiver extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final total = summary.incomePaise + summary.expensePaise;
-    final incomeFraction = total == 0 ? 0.5 : summary.incomePaise / total;
-    final incomeFlex = (incomeFraction * 100).round().clamp(1, 99);
+    final incomeFlex = total == 0
+        ? 0
+        : (summary.incomePaise * 100 / total).round().clamp(0, 100);
     return Semantics(
       label:
           'Income ${MoneyFormatter.format(summary.incomePaise)}, expenses '
@@ -178,13 +180,15 @@ class _CashFlowRiver extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         child: SizedBox(
           height: 12,
-          child: Row(
+          child: total == 0
+              ? ColoredBox(color: colors.surfaceContainerHighest)
+              : Row(
             children: [
-              Expanded(
+              if (incomeFlex > 0) Expanded(
                 flex: incomeFlex,
                 child: ColoredBox(color: colors.secondary),
               ),
-              Expanded(
+              if (incomeFlex < 100) Expanded(
                 flex: 100 - incomeFlex,
                 child: ColoredBox(color: colors.error),
               ),

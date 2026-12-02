@@ -8,8 +8,12 @@ plugins {
 
 val releaseSigning = Properties()
 val releaseSigningFile = rootProject.file("key.properties")
+val flutterTarget = providers.gradleProperty("target").getOrElse("")
 val isolatedIntegrationBuild =
-    providers.gradleProperty("moneyMattersIntegration").orNull == "true"
+    providers.gradleProperty("moneyMattersIntegration").orNull == "true" ||
+        flutterTarget.replace('\\', '/').split('/').any { segment ->
+            segment == "integration_test" || segment.startsWith("flutter_test_listener.")
+        }
 if (releaseSigningFile.isFile) {
     releaseSigningFile.inputStream().use(releaseSigning::load)
 }

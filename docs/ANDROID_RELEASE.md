@@ -7,18 +7,11 @@ The application ID is `com.moneymatters.money_matters`.
 1. Run `flutter pub get`, `flutter analyze`, and `flutter test`.
 2. Build the ARM64 development APK with
    `flutter build apk --debug --target-platform android-arm64`.
-3. Run the integration test on a connected Android target. Set
-   `ORG_GRADLE_PROJECT_moneyMattersIntegration=true` for that command so the
-   test build installs as `com.moneymatters.money_matters.integration` and
-   leaves the user's regular installation alone.
-
-   ```powershell
-   $env:ORG_GRADLE_PROJECT_moneyMattersIntegration = 'true'
-   try { flutter test integration_test/app_flow_test.dart -d DEVICE_ID }
-   finally { Remove-Item Env:ORG_GRADLE_PROJECT_moneyMattersIntegration }
-   ```
-
-   Check light and dark themes and large font sizes on the regular APK.
+3. Run `flutter test integration_test/app_flow_test.dart -d DEVICE_ID` on a
+   connected Android target. Gradle recognizes the integration test entry
+   point and installs it as `com.moneymatters.money_matters.integration`.
+   The test uses an in-memory ledger. Check light and dark themes and large
+   font sizes on the regular APK.
 4. On a clean install, deny SMS and check manual entry. Grant permission after
    the disclosure in More → SMS intelligence. Verify scanning, review,
    deduplication, new synthetic alert delivery, and catch-up after restart.
@@ -42,7 +35,8 @@ Data safety form and publish the privacy policy with a publisher contact.
 Put upload signing details in the ignored `android/key.properties` file.
 Supply `storeFile`, `storePassword`, `keyAlias`, and `keyPassword`.
 `storeFile` can be absolute or relative to `android/`. Keep the keystore and
-properties file out of version control.
+properties file out of version control. Use forward slashes in the properties
+file for Windows paths.
 
 Run `flutter build appbundle --release` for Play or
 `flutter build apk --release` for a signed release APK. Release builds

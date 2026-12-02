@@ -7,6 +7,7 @@ import 'package:money_matters/app/app.dart';
 import 'package:money_matters/core/database/app_database.dart';
 import 'package:money_matters/core/security/app_lock.dart';
 import 'package:money_matters/features/sms_intelligence/data/services/sms_platform_service.dart';
+import 'package:money_matters/features/transactions/presentation/screens/transaction_form_screen.dart';
 import 'package:money_matters/shared/providers/database_provider.dart';
 
 class _UnlockedTestApp extends AppLock {
@@ -54,7 +55,16 @@ void main() {
     await tester.tap(find.text('Cash').last);
     await tester.pumpAndSettle();
     final save = find.widgetWithText(FilledButton, 'Save transaction');
-    await tester.scrollUntilVisible(save, 200);
+    await tester.scrollUntilVisible(
+      save,
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(TransactionFormScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tester.tap(save);
     await tester.pumpAndSettle();
     expect(find.text('Integration lunch'), findsOneWidget);
