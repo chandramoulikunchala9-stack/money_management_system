@@ -25,6 +25,12 @@ class MoreScreen extends StatelessWidget {
             onTap: () => context.push('/more/categories'),
           ),
           _NavigationItem(
+            icon: Icons.notifications_outlined,
+            title: 'Payment notifications',
+            subtitle: 'Optional payment detection and review',
+            onTap: () => context.push('/more/payment-notifications'),
+          ),
+          _NavigationItem(
             icon: Icons.sms_outlined,
             title: 'SMS intelligence',
             subtitle: 'Import status, permissions, and review queue',
