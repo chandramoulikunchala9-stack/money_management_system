@@ -56,6 +56,12 @@ class PaymentNotificationParser {
     'com.google.android.apps.nbu.paisa.user',
     'com.phonepe.app',
     'net.one97.paytm',
+    'in.org.npci.upiapp',
+    'in.amazon.mShop.android.shopping',
+    'com.sbi.lotusintouch',
+    'com.csam.icici.bank.imobile',
+    'com.axis.mobile',
+    'com.snapwork.hdfc',
   };
 
   PaymentEvidence? parse({
