@@ -120,3 +120,14 @@ The isolated integration test uses a separate application ID and an in-memory
 ledger. Run it before the final debug rebuild. See
 [Android release guide](docs/ANDROID_RELEASE.md) for consented SMS, biometric,
 and production signing checks.
+
+
+## Phase 7 — Multi-source tracking (2026-12-03)
+
+- [ ] Conservative UPI notification parser and evidence matching implemented; unit tests added, execution pending.
+- [ ] Native notification listener, explicit opt-in and secure capture lifecycle.
+- [ ] Persistent evidence, account mapping and cross-source reconciliation integration.
+- [ ] Statement import adapters and review UI.
+- [ ] Android device verification, regression tests and release build.
+
+Initial audit: SMS deduplication is source-specific; CSV expects the app export format; account matching without a masked number may be ambiguous. Do not post notification candidates automatically until account mapping and reconciliation are integrated. Existing ledger behavior is unchanged. No tests have been executed in this development session.
