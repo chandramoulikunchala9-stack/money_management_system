@@ -1,3 +1,5 @@
+import 'package:file_picker/file_picker.dart';
+import '../domain/local_import.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/features/accounts/presentation/providers/account_providers.dart';
 import 'package:money_matters/shared/providers/database_provider.dart';
@@ -49,8 +51,52 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
     }
   }
 
-  Future<void> save(PaymentEvidence item) async {
+  Future<void> statement(String source) async {
     final account = accountId;
+    if (busy || account == null) return;
+    setState(() { busy = true; error = null; });
+    try {
+      final picked = await FilePicker.platform.pickFiles(type: FileType.custom,
+        allowedExtensions: ['csv'], withData: true);
+      if (picked == null) return;
+      final bytes = picked.files.single.bytes;
+      if (bytes == null) throw const FormatException('File unavailable.');
+      final parsed = LocalImport.statement(bytes, source, account);
+      if (mounted) setState(() => items = parsed);
+    } on FormatException catch (e) {
+      if (mounted) setState(() => error = e.message);
+    } on Object {
+      if (mounted) setState(() => error = 'Statement could not be opened.');
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> email() async {
+    final controller = TextEditingController();
+    final text = await showDialog<String>(context: context, builder: (ctx) =>
+      AlertDialog(title: const Text('Paste one transaction email'),
+        content: TextField(controller: controller, maxLines: 5),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, controller.text), child: const Text('Next'))]));
+    controller.dispose();
+    if (!mounted || text == null) return;
+    final date = await showDatePicker(context: context, initialDate: DateTime.now(),
+      firstDate: DateTime(2000), lastDate: DateTime.now());
+    if (!mounted || date == null) return;
+    final item = LocalImport.email(text, date);
+    setState(() {
+      if (item == null) {
+        error = 'No unambiguous payment found.';
+      } else {
+        items = [...items, item];
+        error = null;
+      }
+    });
+  }
+
+  Future<void> save(PaymentEvidence item) async {
+    final account = item.accountId ?? accountId;
     if (busy || account == null) return;
     setState(() { busy = true; error = null; });
     try {
@@ -71,9 +117,9 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Payment notifications')),
+    appBar: AppBar(title: const Text('Transaction imports')),
     body: ListView(padding: const EdgeInsets.all(16), children: [
-      const Text('Optional Android notification access. Only supported payment apps are inspected. Candidates are temporary and do not change your ledger. Disable access in Android settings at any time.'),
+      const Text('Optional Android notification access. Only supported payment apps are inspected. Candidates are temporary until you confirm them. Disable access in Android settings at any time.'),
       OutlinedButton(onPressed: busy ? null : () => invoke('settings'), child: const Text('Notification access settings')),
       FilledButton(onPressed: busy ? null : () => invoke('snapshot'), child: const Text('Refresh detected payments')),
       TextButton(onPressed: busy ? null : () => invoke('clear'), child: const Text('Clear temporary candidates')),
@@ -86,6 +132,10 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
         ],
         onChanged: busy ? null : (value) => setState(() => accountId = value),
       ),
+      const Text('Statement CSV columns: date (YYYY-MM-DD), debit, credit, optional reference. Select the account before importing. Review each row.'),
+      OutlinedButton(onPressed: busy || accountId == null ? null : () => statement('bank_statement'), child: const Text('Import bank CSV')),
+      OutlinedButton(onPressed: busy || accountId == null ? null : () => statement('upi_statement'), child: const Text('Import UPI CSV')),
+      OutlinedButton(onPressed: busy ? null : email, child: const Text('Paste email alert')),
       if (error != null) Text(error!),
       if (items.isEmpty) const Text('No payment candidates loaded.'),
       for (final item in items)
