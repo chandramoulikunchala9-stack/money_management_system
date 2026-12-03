@@ -135,3 +135,7 @@ Initial audit: SMS deduplication is source-specific; CSV expects the app export 
 ### Offline source scope update
 
 Bank and UPI statement row normalization and regression tests added. These are domain primitives only; file mapping, preview, persistence and reconciliation wiring remain pending. Email scope is user-initiated local import, not mailbox sync; implementation pending. Account Aggregator and direct bank APIs deferred. No build or test execution verified.
+
+### Six-source integration update
+
+Android allowlisted notification listener and review screen added; confirmed candidates are written to the existing encrypted ledger with conservative duplicate blocking. Bank and UPI CSV import and pasted email alert extraction now share the review screen. CSV requires date (YYYY-MM-DD), debit, credit, optional reference. Existing SMS and manual entry preserved. Local import unit tests added. Remaining: persistent encrypted candidate queue, full bidirectional reconciliation with SMS, native statement formats/PDF/Excel, real-world email templates, device/build verification. No automated tests or APK build executed. Phase 7 remains incomplete; draft PR only.
