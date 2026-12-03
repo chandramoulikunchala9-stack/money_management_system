@@ -1,3 +1,4 @@
+import 'package:money_matters/features/multi_source/presentation/payment_review_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -144,6 +145,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                     ],
+                  ),
+                  GoRoute(
+                    path: 'payment-notifications',
+                    parentNavigatorKey: _rootNavigatorKey,
+                    builder: (context, state) => const PaymentReviewScreen(),
                   ),
                   GoRoute(
                     path: 'sms',
