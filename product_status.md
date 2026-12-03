@@ -131,3 +131,7 @@ and production signing checks.
 - [ ] Android device verification, regression tests and release build.
 
 Initial audit: SMS deduplication is source-specific; CSV expects the app export format; account matching without a masked number may be ambiguous. Do not post notification candidates automatically until account mapping and reconciliation are integrated. Existing ledger behavior is unchanged. No tests have been executed in this development session.
+
+### Offline source scope update
+
+Bank and UPI statement row normalization and regression tests added. These are domain primitives only; file mapping, preview, persistence and reconciliation wiring remain pending. Email scope is user-initiated local import, not mailbox sync; implementation pending. Account Aggregator and direct bank APIs deferred. No build or test execution verified.
