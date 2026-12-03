@@ -141,8 +141,8 @@ class _PaymentReviewScreenState extends ConsumerState<PaymentReviewScreen> {
       for (final item in items)
         ListTile(
           title: Text('₹${(item.amountPaise / 100).toStringAsFixed(2)} · ${item.direction.name}'),
-          trailing: TextButton(onPressed: busy || accountId == null ? null : () => save(item), child: const Text('Confirm')),
-          subtitle: Text('${item.source}\n${item.observedAt.toLocal()}'),
+          trailing: TextButton(onPressed: busy || (item.accountId ?? accountId) == null ? null : () => save(item), child: const Text('Confirm')),
+          subtitle: Text('${item.source}\n${item.observedAt.toLocal()}\nAccount: ${item.accountId ?? accountId ?? 'Not selected'}'),
         ),
     ]),
   );
