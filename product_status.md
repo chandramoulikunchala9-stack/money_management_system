@@ -120,3 +120,26 @@ The isolated integration test uses a separate application ID and an in-memory
 ledger. Run it before the final debug rebuild. See
 [Android release guide](docs/ANDROID_RELEASE.md) for consented SMS, biometric,
 and production signing checks.
+
+
+## Phase 7 — Multi-source tracking (2026-12-03)
+
+- [ ] Conservative UPI notification parser and evidence matching implemented; unit tests added, execution pending.
+- [ ] Native notification listener, explicit opt-in and secure capture lifecycle.
+- [ ] Persistent evidence, account mapping and cross-source reconciliation integration.
+- [ ] Statement import adapters and review UI.
+- [ ] Android device verification, regression tests and release build.
+
+Initial audit: SMS deduplication is source-specific; CSV expects the app export format; account matching without a masked number may be ambiguous. Do not post notification candidates automatically until account mapping and reconciliation are integrated. Existing ledger behavior is unchanged. No tests have been executed in this development session.
+
+### Offline source scope update
+
+Bank and UPI statement row normalization and regression tests added. These are domain primitives only; file mapping, preview, persistence and reconciliation wiring remain pending. Email scope is user-initiated local import, not mailbox sync; implementation pending. Account Aggregator and direct bank APIs deferred. No build or test execution verified.
+
+### Six-source integration update
+
+Android allowlisted notification listener and review screen added; confirmed candidates are written to the existing encrypted ledger with conservative duplicate blocking. Bank and UPI CSV import and pasted email alert extraction now share the review screen. CSV requires date (YYYY-MM-DD), debit, credit, optional reference. Existing SMS and manual entry preserved. Local import unit tests added. Remaining: persistent encrypted candidate queue, full bidirectional reconciliation with SMS, native statement formats/PDF/Excel, real-world email templates, device/build verification. No automated tests or APK build executed. Phase 7 remains incomplete; draft PR only.
+
+### Device testing handoff
+
+Extended notification package candidates to BHIM, Amazon, SBI, ICICI, Axis and HDFC; identifiers and notification formats require physical device verification. Added native payment-word filtering and account display on review. Test all six sources, repeat imports, SMS arriving after notification confirmation, same-value distinct payments, permission revocation, process death and app lock. Known gaps: temporary notification queue, no PDF/XLSX adapters, no mailbox sync, no complete reverse reconciliation. Run flutter pub get, flutter analyze, flutter test and flutter build apk --debug before marking ready. Main untouched.
