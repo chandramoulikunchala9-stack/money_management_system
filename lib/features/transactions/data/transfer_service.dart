@@ -42,6 +42,64 @@ class TransferService {
     });
   }
 
+  Future<void> settle(String id, String other) => db.transaction(() async {
+    final entry = await (db.select(
+      db.transactions,
+    )..where((r) => r.id.equals(id))).getSingle();
+    final accounts =
+        await (db.select(db.accounts)..where(
+              (r) =>
+                  r.id.isIn([other, entry.accountId]) &
+                  r.isArchived.equals(false),
+            ))
+            .get();
+    if (accounts.length != 2 ||
+        !entry.needsReview ||
+        entry.transferGroupId != null ||
+        entry.isExcluded ||
+        entry.status != 'posted' ||
+        !['expense', 'income'].contains(entry.direction)) {
+      throw const FormatException('Check both accounts and payment status.');
+    }
+    final debit = entry.direction == 'expense';
+    final peers =
+        await (db.select(db.transactions)..where(
+              (r) =>
+                  r.accountId.equals(other) &
+                  r.amountPaise.equals(entry.amountPaise) &
+                  r.direction.equals(debit ? 'income' : 'expense') &
+                  r.isExcluded.equals(false) &
+                  r.status.equals('posted') &
+                  r.occurredAt.isBetweenValues(
+                    entry.occurredAt.subtract(const Duration(hours: 72)),
+                    entry.occurredAt.add(const Duration(hours: 72)),
+                  ),
+            ))
+            .get();
+    if (peers.isNotEmpty) {
+      throw const FormatException(
+        'A matching amount exists. Use Match entries to choose it.',
+      );
+    }
+    final partner = const Uuid().v4();
+    await db
+        .into(db.transactions)
+        .insert(
+          TransactionsCompanion.insert(
+            id: partner,
+            accountId: other,
+            amountPaise: entry.amountPaise,
+            direction: debit ? 'income' : 'expense',
+            description: entry.reviewReason ?? 'Transfer',
+            source: const Value('counterpart'),
+            occurredAt: entry.occurredAt,
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        );
+    await link(debit ? id : partner, debit ? partner : id);
+  });
+
   Future<void> link(String debitId, String creditId) => db.transaction(
     () async {
       final entries = await (db.select(
@@ -55,10 +113,12 @@ class TransferService {
           credit.direction != 'income' ||
           debit.accountId == credit.accountId ||
           debit.amountPaise != credit.amountPaise ||
-          debit.occurredAt.difference(credit.occurredAt).inHours.abs() > 72 ||
+          debit.occurredAt.difference(credit.occurredAt).abs() >
+              const Duration(hours: 72) ||
           entries.any(
             (entry) =>
                 entry.status != 'posted' ||
+                entry.reviewReason == 'Choose account' ||
                 entry.isExcluded ||
                 entry.transferGroupId != null,
           )) {
@@ -79,6 +139,7 @@ class TransferService {
               outgoing ? credit.accountId : debit.accountId,
             ),
             needsReview: const Value(false),
+            reviewBeforeTransfer: Value(entry.needsReview),
             updatedAt: Value(DateTime.now()),
           ),
         );
@@ -98,6 +159,12 @@ class TransferService {
       return;
     }
     for (final entry in entries) {
+      if (entry.source == 'counterpart') {
+        await (db.delete(
+          db.transactions,
+        )..where((r) => r.id.equals(entry.id))).go();
+        continue;
+      }
       await (db.update(
         db.transactions,
       )..where((row) => row.id.equals(entry.id))).write(
@@ -105,6 +172,8 @@ class TransferService {
           direction: Value(
             entry.direction == 'transfer_out' ? 'expense' : 'income',
           ),
+          needsReview: Value(entry.reviewBeforeTransfer),
+          reviewBeforeTransfer: const Value(false),
           transferGroupId: const Value(null),
           transferAccountId: const Value(null),
           updatedAt: Value(DateTime.now()),

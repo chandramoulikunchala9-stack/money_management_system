@@ -5,6 +5,15 @@ The 256-bit database key is generated with `Random.secure`, stored through
 Android secure storage, and applied before any schema access. The application
 never writes the key to logs, preferences, exports, or source control.
 
+## Version 2
+
+The v1 upgrade keeps existing entries and defaults earlier evidence to
+`source = sms`. Transactions gain `review_reason`, `possible_duplicate_id`
+and `review_before_transfer`. The last field restores the prior review
+state when a transfer is unlinked. Reads use amount/date, reference and
+evidence linkage indexes. Statements, app notifications and emails reuse
+the original evidence table. More than one source can link to one entry.
+
 ## Invariants
 
 - Monetary values are integer paise. Floating point values are not stored.
@@ -25,14 +34,14 @@ never writes the key to logs, preferences, exports, or source control.
 | `categories` | System and user income/expense categories |
 | `merchants` | Normalized merchant identity |
 | `merchant_rules` | Deterministic categorization corrections |
-| `sms_records` | SMS fingerprints, parse state, and review linkage |
+| `sms_records` | Alert and statement fingerprints, source, parse state and ledger link |
 | `budgets` | Periodic category spending limits |
 | `recurring_transactions` | Subscriptions and repeating income/expense |
 | `savings_goals` | Goal targets and saved amounts |
 | `tags`, `transaction_tags` | User-defined ledger labels |
 | `ai_settings` | Non-secret AI configuration |
 | `app_settings` | Local application preferences |
-| `sync_state` | Import and SMS scan checkpoints |
+| `sync_state` | SMS, Gmail and notification checkpoints |
 
 Schema changes must increment `AppConstants.databaseSchemaVersion` and add a
 tested Drift migration before release.
@@ -42,7 +51,7 @@ tested Drift migration before release.
 The portable backup format stores a versioned ledger snapshot protected by
 AES-256-GCM. Its key is derived from the backup passphrase using PBKDF2-SHA256
 with a random salt. The snapshot excludes the device database key, API keys,
-raw SMS bodies, Android lock settings, and SMS inbox checkpoints. Restore
+raw alerts, Android lock settings, OAuth tokens and sync checkpoints. Restore
 validates the format and foreign keys in a transaction before committing.
 
 CSV is a transaction interchange format. It imports ordinary debit, credit,

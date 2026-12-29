@@ -16,14 +16,24 @@ class PlanningRepository {
     final budgets = db.budgets;
     final entries = db.transactions;
     final categories = db.categories;
-    final spending = entries.amountPaise.sum();
+    final adjustment =
+        entries.direction.equals('refund') &
+        entries.originalTransactionId.isNotNull();
+    final spending = adjustment
+        .caseMatch<int>(
+          when: {
+            const Constant(true): entries.amountPaise * const Constant(-1),
+          },
+          orElse: entries.amountPaise,
+        )
+        .sum();
     final query =
         db.select(budgets).join([
             innerJoin(categories, categories.id.equalsExp(budgets.categoryId)),
             leftOuterJoin(
               entries,
               entries.categoryId.equalsExp(budgets.categoryId) &
-                  entries.direction.equals('expense') &
+                  (entries.direction.equals('expense') | adjustment) &
                   entries.status.equals('posted') &
                   entries.isExcluded.equals(false) &
                   entries.needsReview.equals(false) &

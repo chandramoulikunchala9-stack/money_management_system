@@ -1,6 +1,7 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -36,41 +37,64 @@ class PreferencesScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Text('Appearance', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 12),
-          DropdownButtonFormField<ThemeMode>(
-            initialValue: mode,
-            key: ValueKey(mode),
-            decoration: const InputDecoration(labelText: 'Theme'),
-            items: const [
-              DropdownMenuItem(
-                value: ThemeMode.system,
-                child: Text('Follow Android'),
-              ),
-              DropdownMenuItem(value: ThemeMode.light, child: Text('Light')),
-              DropdownMenuItem(value: ThemeMode.dark, child: Text('Dark')),
-            ],
-            onChanged: (mode) async {
-              if (mode == null) return;
-              try {
-                await ref.read(themePreferenceProvider.notifier).select(mode);
-              } on Object {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                      content: Text('Could not save appearance preference.'),
+          const BlockTitle('Appearance'),
+          Panel(
+            child: Column(
+              children: [
+                for (final (value, name, icon) in [
+                  (
+                    ThemeMode.system,
+                    'Follow Android',
+                    Icons.brightness_auto_outlined,
+                  ),
+                  (ThemeMode.light, 'Light', Icons.light_mode_outlined),
+                  (ThemeMode.dark, 'Dark', Icons.dark_mode_outlined),
+                ])
+                  ListTile(
+                    minVerticalPadding: 14,
+                    leading: Glyph(icon),
+                    title: Text(
+                      name,
+                      style: Theme.of(context).textTheme.titleMedium,
                     ),
-                  );
-                }
-              }
-            },
+                    selected: mode == value,
+                    trailing: Icon(
+                      mode == value
+                          ? Icons.check_circle_rounded
+                          : Icons.circle_outlined,
+                      color: mode == value
+                          ? Theme.of(context).colorScheme.primary
+                          : Theme.of(context).colorScheme.outlineVariant,
+                    ),
+                    onTap: () async {
+                      try {
+                        await ref
+                            .read(themePreferenceProvider.notifier)
+                            .select(value);
+                      } catch (_) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Could not save appearance preference.',
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                  ),
+              ],
+            ),
           ),
-          const SizedBox(height: 24),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.currency_rupee),
-            title: Text('Ledger currency'),
-            subtitle: Text('Indian rupee (INR)'),
+          const BlockTitle('Currency'),
+          const Panel(
+            child: ListTile(
+              minVerticalPadding: 14,
+              leading: Glyph(Icons.currency_rupee),
+              title: Text('Indian rupee'),
+              subtitle: Text('INR · Indian number formatting'),
+            ),
           ),
         ],
       ),

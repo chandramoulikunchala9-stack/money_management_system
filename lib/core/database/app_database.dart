@@ -40,12 +40,32 @@ class AppDatabase extends _$AppDatabase {
       await _createIndexes();
       await _seedDefaults();
     },
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await transaction(() async {
+          await m.addColumn(smsRecords, smsRecords.source);
+          await m.addColumn(transactions, transactions.reviewReason);
+          await m.addColumn(transactions, transactions.possibleDuplicateId);
+          await m.addColumn(transactions, transactions.reviewBeforeTransfer);
+          await _createIndexes();
+        });
+      }
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },
   );
 
   Future<void> _createIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS evidence_transaction_idx ON sms_records (parsed_transaction_id)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS match_amount_idx ON transactions (amount_paise, occurred_at)',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS match_ref_idx ON transactions (external_reference)',
+    );
     await customStatement(
       'CREATE INDEX IF NOT EXISTS transactions_occurred_at_idx '
       'ON transactions (occurred_at DESC)',
@@ -233,6 +253,7 @@ Future<AppDatabase> openAppDatabase({DatabaseKeyService? keyService}) async {
       file,
       setup: (database) {
         database.execute("PRAGMA key = \"x'$encryptionKey'\"");
+        database.execute('PRAGMA busy_timeout = 5000');
         database.execute('PRAGMA journal_mode = WAL');
         database.execute('PRAGMA foreign_keys = ON');
       },

@@ -1,7 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_matters/core/security/app_lock.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PrivacyScreen extends ConsumerStatefulWidget {
@@ -39,31 +40,51 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Require device unlock'),
-            subtitle: const Text(
-              'Use Android biometrics, PIN, pattern, or password to open your ledger.',
+          Panel(
+            inset: 12,
+            child: SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Require device unlock'),
+              subtitle: const Text(
+                'Use Android biometrics, PIN, pattern, or password to open your ledger.',
+              ),
+              value: lock.value?.enabled ?? false,
+              onChanged: _busy || !lock.hasValue ? null : _changeLock,
             ),
-            value: lock.value?.enabled ?? false,
-            onChanged: _busy || !lock.hasValue ? null : _changeLock,
           ),
-          const Divider(height: 24),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.sms_outlined),
-            title: const Text('Manage SMS permission'),
-            subtitle: const Text('Change access in Android settings.'),
-            onTap: openAppSettings,
-          ),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.key_outlined),
-            title: const Text('Manage cloud access'),
-            subtitle: const Text(
-              'Disable cloud explanations or remove saved API keys.',
+          const BlockTitle('Access controls'),
+          Panel(
+            inset: 12,
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.sync_rounded),
+                  title: const Text('Import permissions'),
+                  subtitle: const Text(
+                    'Choose notification sources or disconnect Gmail.',
+                  ),
+                  onTap: () => context.push('/more/sms'),
+                ),
+                const Divider(),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.sms_outlined),
+                  title: const Text('Manage SMS permission'),
+                  subtitle: const Text('Change access in Android settings.'),
+                  onTap: openAppSettings,
+                ),
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.key_outlined),
+                  title: const Text('Manage cloud access'),
+                  subtitle: const Text(
+                    'Disable cloud explanations or remove saved API keys.',
+                  ),
+                  onTap: () => context.push('/more/assistant-settings'),
+                ),
+              ],
             ),
-            onTap: () => context.push('/more/assistant-settings'),
           ),
           const SizedBox(height: 20),
           Text(
@@ -72,7 +93,11 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
           ),
           const SizedBox(height: 10),
           const Text(
-            'The ledger is encrypted on this device. If you grant SMS access, bank alerts are parsed on-device and only extracted details and processing metadata are kept.',
+            'The ledger is encrypted on this device. SMS, email, app alerts and statements are parsed here. Only extracted details and matching metadata enter the ledger. Selected alerts can wait in an encrypted queue for up to seven days.',
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Gmail sync uses Google’s read-only mailbox permission. It searches for payment alerts. You can stop syncing under Import & sync and revoke access in your Google Account.',
           ),
           const SizedBox(height: 12),
           const Text(

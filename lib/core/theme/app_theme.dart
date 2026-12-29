@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:money_matters/core/theme/app_colors.dart';
 
 abstract final class AppTheme {
@@ -39,10 +39,38 @@ abstract final class AppTheme {
       primary: brightness == Brightness.dark
           ? fallback.primary
           : AppColors.emerald,
-      secondary: AppColors.mint,
-      error: AppColors.expense,
-      surface: brightness == Brightness.dark
+      secondary: brightness == Brightness.dark
+          ? const Color(0xFF6CE4B6)
+          : const Color(0xFF00765B),
+      error: brightness == Brightness.dark
+          ? const Color(0xFFFFA19B)
+          : const Color(0xFFBA3E40),
+      primaryContainer: brightness == Brightness.dark
+          ? const Color(0xFF144F44)
+          : const Color(0xFFD7F4E7),
+      onPrimaryContainer: brightness == Brightness.dark
+          ? const Color(0xFFD0F9E7)
+          : AppColors.emerald,
+      surfaceContainerLow: brightness == Brightness.dark
           ? AppColors.darkSurface
+          : Colors.white,
+      surfaceContainerLowest: brightness == Brightness.dark
+          ? AppColors.darkSurface
+          : Colors.white,
+      surfaceContainer: brightness == Brightness.dark
+          ? AppColors.darkSurface
+          : Colors.white,
+      outlineVariant: brightness == Brightness.dark
+          ? const Color(0xFF324251)
+          : const Color(0xFFDDE7E4),
+      onSurface: brightness == Brightness.dark
+          ? const Color(0xFFEDF6F3)
+          : const Color(0xFF142E2B),
+      onSurfaceVariant: brightness == Brightness.dark
+          ? const Color(0xFFB1C5C7)
+          : const Color(0xFF526866),
+      surface: brightness == Brightness.dark
+          ? AppColors.darkBackground
           : AppColors.lightBackground,
     );
   }
@@ -56,7 +84,59 @@ abstract final class AppTheme {
     );
 
     return base.copyWith(
+      appBarTheme: AppBarThemeData(
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        backgroundColor: scheme.surface,
+        centerTitle: false,
+        titleSpacing: 20,
+        titleTextStyle: TextStyle(
+          fontFamily: 'Roboto',
+          fontSize: 22,
+          height: 1.25,
+          color: scheme.onSurface,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.65,
+        ),
+      ),
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
+        foregroundColor: scheme.onPrimary,
+        backgroundColor: scheme.primary,
+        elevation: 2,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      ),
+      searchBarTheme: SearchBarThemeData(
+        elevation: const WidgetStatePropertyAll(0),
+        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerLow),
+        side: WidgetStatePropertyAll(BorderSide(color: scheme.outlineVariant)),
+        shape: WidgetStatePropertyAll(
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        ),
+      ),
+      progressIndicatorTheme: ProgressIndicatorThemeData(
+        linearTrackColor: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+        linearMinHeight: 7,
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.primary,
+        subtitleTextStyle: base.textTheme.bodyMedium?.copyWith(
+          color: scheme.onSurfaceVariant,
+        ),
+      ),
       textTheme: base.textTheme.copyWith(
+        titleSmall: TextStyle(
+          color: scheme.onSurface,
+          fontFamily: 'Roboto',
+          fontSize: 15,
+          height: 1.3,
+          fontFeatures: const [FontFeature.tabularFigures()],
+          fontWeight: FontWeight.w600,
+        ),
+        headlineSmall: base.textTheme.headlineSmall?.copyWith(
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.6,
+        ),
         headlineMedium: base.textTheme.headlineMedium?.copyWith(
           fontWeight: FontWeight.w700,
           letterSpacing: -0.5,
@@ -64,7 +144,11 @@ abstract final class AppTheme {
         titleLarge: base.textTheme.titleLarge?.copyWith(
           fontWeight: FontWeight.w700,
         ),
-        titleMedium: base.textTheme.titleMedium?.copyWith(
+        titleMedium: TextStyle(
+          color: scheme.onSurface,
+          fontFamily: 'Roboto',
+          fontSize: 17,
+          height: 1.3,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -89,11 +173,17 @@ abstract final class AppTheme {
         ),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        height: 72,
+        height: 76,
+        elevation: 0,
+        surfaceTintColor: Colors.transparent,
         backgroundColor: scheme.surfaceContainer,
         indicatorColor: scheme.primaryContainer,
         labelTextStyle: WidgetStatePropertyAll(
-          base.textTheme.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          const TextStyle(
+            fontSize: 12,
+            height: 1.3,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
       navigationRailTheme: NavigationRailThemeData(
@@ -119,6 +209,8 @@ abstract final class AppTheme {
       ),
       chipTheme: base.chipTheme.copyWith(
         side: BorderSide(color: scheme.outlineVariant),
+        selectedColor: scheme.primaryContainer,
+        showCheckmark: false,
         shape: const StadiumBorder(),
       ),
       dividerTheme: DividerThemeData(

@@ -2,6 +2,10 @@
 
 The application ID is `com.moneymatters.money_matters`.
 
+## Preview install
+
+Use `ORG_GRADLE_PROJECT_moneyMattersPreview=true flutter build apk --debug --target-platform android-arm64` to build **Money Matters Preview** as `com.moneymatters.money_matters.preview`. The preview has a separate ledger, permissions, Android storage keys and OAuth client registration. Verify the package name in the output before installing. Preserve the original app if Android reports a signature mismatch. A user can export an encrypted backup and restore it in Preview. Restore replaces Preview's current ledger.
+
 ## Verify
 
 1. Run `flutter pub get`, `flutter analyze`, and `flutter test`.
@@ -13,11 +17,15 @@ The application ID is `com.moneymatters.money_matters`.
    The test uses an in-memory ledger. Check light and dark themes and large
    font sizes on the regular APK.
 4. On a clean install, deny SMS and check manual entry. Grant permission after
-   the disclosure in More → SMS intelligence. Verify scanning, review,
+   the disclosure in More → Import & sync → Bank SMS. Verify scanning, review,
    deduplication, new synthetic alert delivery, and catch-up after restart.
    Check app lock, Android file picking, and a backup round trip on-device.
 5. Verify anonymized genuine bank alerts with consent before broad
    distribution. The checked-in examples are synthetic.
+
+6. Follow the [import setup and device checks](IMPORTS.md) to verify Android
+   notification access, Gmail consent and revocation, and bank statement
+   previews. Check the app-signing fingerprint for the build being tested.
 
 ## Play Console declaration
 

@@ -1,11 +1,15 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:money_matters/features/imports/data/source_sync.dart';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/features/sms_intelligence/domain/entities/sms_import_summary.dart';
 import 'package:money_matters/features/sms_intelligence/presentation/providers/sms_providers.dart';
 import 'package:permission_handler/permission_handler.dart';
+
+import 'package:money_matters/shared/providers/database_provider.dart';
 
 class SmsLifecycle extends ConsumerStatefulWidget {
   const SmsLifecycle({required this.child, super.key});
@@ -24,9 +28,31 @@ class _SmsLifecycleState extends ConsumerState<SmsLifecycle> {
   void initState() {
     super.initState();
     if (!Platform.isAndroid) return;
-    _lifecycle = AppLifecycleListener(
-      onResume: () => ref.invalidate(smsPermissionProvider),
-    );
+    final sync = ref.read(sourceSyncProvider);
+    void resume() {
+      ref.invalidate(smsPermissionProvider);
+      ref.invalidate(notificationSettingsProvider);
+      unawaited(
+        sync.drain().catchError((Object _) {
+          /* Retry the encrypted queue on resume. */
+        }),
+      );
+      unawaited(
+        sync.syncGmail(interactive: false).catchError((Object _) => null),
+      );
+    }
+
+    importChannel.setMethodCallHandler((call) async {
+      if (call.method == 'workerComplete' && mounted) {
+        final db = ref.read(databaseProvider);
+        db.markTablesUpdated(db.allTables.toSet());
+      }
+      if (call.method == 'available') {
+        await sync.drain().catchError((Object _) {});
+      }
+    });
+    resume();
+    _lifecycle = AppLifecycleListener(onResume: resume);
     ref.listenManual(smsPermissionProvider, (_, next) {
       final status = next.asData?.value;
       if (status == null) return;
@@ -55,6 +81,7 @@ class _SmsLifecycleState extends ConsumerState<SmsLifecycle> {
 
   @override
   void dispose() {
+    if (Platform.isAndroid) importChannel.setMethodCallHandler(null);
     _lifecycle?.dispose();
     unawaited(_live?.cancel());
     super.dispose();

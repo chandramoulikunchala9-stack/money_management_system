@@ -4,18 +4,20 @@ import android.content.Context
 import android.net.Uri
 
 object SmsReader {
-    fun readInbox(context: Context, sinceMillis: Long?, limit: Int): List<Map<String, Any?>> {
+    fun readInbox(context: Context, sinceMillis: Long?, limit: Int, afterDate: Long?, afterId: String?): List<Map<String, Any?>> {
         val messages = mutableListOf<Map<String, Any?>>()
         val projection = arrayOf("_id", "address", "body", "date")
-        val selection = if (sinceMillis != null) "date >= ?" else null
-        val arguments = sinceMillis?.let { arrayOf(it.toString()) }
+        val paged = afterDate != null && afterId != null
+        val selection = if (paged) "(date > ? OR (date = ? AND _id > ?))" else "date >= ?"
+        val arguments = if (paged) arrayOf(afterDate.toString(), afterDate.toString(), afterId!!)
+                        else arrayOf((sinceMillis ?: 0).toString())
 
         context.contentResolver.query(
             Uri.parse("content://sms/inbox"),
             projection,
             selection,
             arguments,
-            if (sinceMillis == null) "date DESC, _id DESC" else "date ASC, _id ASC",
+            "date ASC, _id ASC",
         )?.use { cursor ->
             val idIndex = cursor.getColumnIndexOrThrow("_id")
             val addressIndex = cursor.getColumnIndexOrThrow("address")

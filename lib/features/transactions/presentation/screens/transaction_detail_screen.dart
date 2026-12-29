@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:money_matters/features/imports/data/source_sync.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
 import 'package:money_matters/core/utils/money_formatter.dart';
 import 'package:money_matters/features/transactions/data/transfer_service.dart';
 import 'package:money_matters/features/transactions/domain/entities/ledger_transaction.dart';
@@ -96,15 +98,34 @@ class _TransactionDetail extends ConsumerWidget {
       ),
     );
     if (confirmed != true) return;
-    await ref.read(transactionRepositoryProvider).delete(transaction.id);
-    if (context.mounted) context.pop();
+    if (!context.mounted) return;
+    try {
+      await ref.read(transactionRepositoryProvider).delete(transaction.id);
+      if (context.mounted) context.pop();
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This entry may have a linked refund. Remove the refund first.',
+            ),
+          ),
+        );
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = Theme.of(context).colorScheme;
-    final credit = transaction.direction.isCredit;
-    final amountColor = credit ? colors.secondary : colors.error;
+    final evidence =
+        ref.watch(sourceHistoryProvider(transaction.id)).value ?? [];
+    final names = {
+      sourceLabel(transaction.source),
+      for (final record in evidence)
+        record.source == 'notification'
+            ? record.sender
+            : sourceLabel(record.source),
+    };
     return Scaffold(
       appBar: AppBar(
         title: const Text('Transaction details'),
@@ -113,7 +134,7 @@ class _TransactionDetail extends ConsumerWidget {
             IconButton(
               tooltip: 'Edit transaction',
               onPressed: () =>
-                  context.push('/transactions/${transaction.id}/edit'),
+                  context.push('/transactions/view/${transaction.id}/edit'),
               icon: const Icon(Icons.edit_outlined),
             ),
           PopupMenuButton<String>(
@@ -140,27 +161,28 @@ class _TransactionDetail extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
         children: [
-          Icon(
-            credit ? Icons.south_west : Icons.north_east,
-            size: 36,
-            color: amountColor,
-          ),
-          const SizedBox(height: 16),
-          Text(
-            MoneyFormatter.format(
+          SummaryPanel(
+            label: transaction.direction.label,
+            amount: MoneyFormatter.format(
               transaction.signedAmountPaise,
               showSign: true,
             ),
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.displaySmall
-                ?.copyWith(color: amountColor, fontWeight: FontWeight.w700),
+            bottom: Text(
+              transaction.description,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            transaction.description,
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
+          if (transaction.needsReview)
+            MenuRow(
+              Icons.fact_check_outlined,
+              'Needs review',
+              transaction.reviewReason ?? 'Check details',
+              () => context.push('/more/sms/review'),
+            ),
           if (transaction.isExcluded) ...[
             const SizedBox(height: 12),
             const Align(
@@ -170,20 +192,35 @@ class _TransactionDetail extends ConsumerWidget {
               ),
             ),
           ],
-          const SizedBox(height: 32),
-          _DetailRow(label: 'Type', value: transaction.direction.label),
-          _DetailRow(label: 'Account', value: transaction.accountName),
-          _DetailRow(
-            label: 'Category',
-            value: transaction.categoryName ?? 'Uncategorized',
+          const SizedBox(height: 20),
+          Panel(
+            inset: 16,
+            child: Column(
+              children: [
+                _DetailRow(label: 'Type', value: transaction.direction.label),
+                _DetailRow(label: 'Account', value: transaction.accountName),
+                _DetailRow(
+                  label: 'Category',
+                  value: transaction.categoryName ?? 'Uncategorized',
+                ),
+                _DetailRow(
+                  label: 'Date',
+                  value: DateFormat.yMMMMd().add_jm().format(
+                    transaction.occurredAt,
+                  ),
+                ),
+                _DetailRow(label: 'Sources', value: names.join(' · ')),
+                if (transaction.externalReference != null)
+                  _DetailRow(
+                    label: 'Reference',
+                    value: transaction.externalReference!,
+                  ),
+                _DetailRow(label: 'Status', value: transaction.status),
+                if (transaction.note != null)
+                  _DetailRow(label: 'Note', value: transaction.note!),
+              ],
+            ),
           ),
-          _DetailRow(
-            label: 'Date',
-            value: DateFormat.yMMMMd().add_jm().format(transaction.occurredAt),
-          ),
-          _DetailRow(label: 'Source', value: transaction.source.toUpperCase()),
-          if (transaction.note != null)
-            _DetailRow(label: 'Note', value: transaction.note!),
         ],
       ),
     );

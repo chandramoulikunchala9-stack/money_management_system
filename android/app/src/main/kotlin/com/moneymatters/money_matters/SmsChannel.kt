@@ -13,7 +13,7 @@ object SmsChannel : MethodChannel.MethodCallHandler, EventChannel.StreamHandler 
     private lateinit var applicationContext: Context
     private var eventSink: EventChannel.EventSink? = null
 
-    fun configure(context: Context, messenger: BinaryMessenger) {
+    fun configure(context: Context, messenger: BinaryMessenger, live: Boolean = true) {
         applicationContext = context.applicationContext
         MethodChannel(
             messenger,
@@ -21,7 +21,7 @@ object SmsChannel : MethodChannel.MethodCallHandler, EventChannel.StreamHandler 
             io.flutter.plugin.common.StandardMethodCodec.INSTANCE,
             messenger.makeBackgroundTaskQueue(),
         ).setMethodCallHandler(this)
-        EventChannel(messenger, eventChannelName).setStreamHandler(this)
+        if (live) EventChannel(messenger, eventChannelName).setStreamHandler(this)
     }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
@@ -31,7 +31,7 @@ object SmsChannel : MethodChannel.MethodCallHandler, EventChannel.StreamHandler 
                 val sinceMillis = call.argument<Number>("sinceMillis")?.toLong()
                 val limit = call.argument<Number>("limit")?.toInt() ?: 1000
                 try {
-                    result.success(SmsReader.readInbox(applicationContext, sinceMillis, limit))
+                    result.success(SmsReader.readInbox(applicationContext, sinceMillis, limit, call.argument<Number>("afterDate")?.toLong(), call.argument<String>("afterId")))
                 } catch (error: SecurityException) {
                     result.error("permission_denied", "SMS permission is required.", null)
                 } catch (error: Exception) {
@@ -50,7 +50,10 @@ object SmsChannel : MethodChannel.MethodCallHandler, EventChannel.StreamHandler 
         eventSink = null
     }
 
-    fun publish(message: Map<String, Any?>) {
-        eventSink?.success(message)
+    fun detach() { eventSink = null }
+    fun publish(message: Map<String, Any?>): Boolean {
+        val sink = eventSink ?: return false
+        sink.success(message)
+        return true
     }
 }

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/core/database/app_database.dart';
 import 'package:money_matters/features/categories/presentation/providers/category_providers.dart';
@@ -113,19 +114,32 @@ class CategoriesScreen extends ConsumerWidget {
         data: (items) => ListView(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 100),
           children: [
-            for (final category in items)
-              ListTile(
-                leading: Icon(
-                  Icons.label_outline,
-                  color: Color(category.colorValue),
+            for (final (kind, name) in [
+              ('expense', 'Expenses'),
+              ('income', 'Income'),
+              ('transfer', 'Transfers'),
+            ])
+              if (items.any((item) => item.kind == kind)) ...[
+                BlockTitle(name),
+                Panel(
+                  child: Column(
+                    children: [
+                      for (final category in items.where((c) => c.kind == kind))
+                        ListTile(
+                          minVerticalPadding: 10,
+                          leading: Glyph(
+                            categoryIcon(category.id, kind == 'income'),
+                            color: Color(category.colorValue),
+                          ),
+                          title: Text(
+                            category.name,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-                title: Text(category.name),
-                subtitle: Text(switch (category.kind) {
-                  'income' => 'Income',
-                  'transfer' => 'Transfer',
-                  _ => 'Expense',
-                }),
-              ),
+              ],
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),

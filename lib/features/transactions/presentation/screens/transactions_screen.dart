@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
-import 'package:money_matters/core/utils/money_formatter.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
+
 import 'package:money_matters/features/transactions/domain/entities/ledger_transaction.dart';
 import 'package:money_matters/features/transactions/presentation/providers/transaction_providers.dart';
 
@@ -19,7 +19,9 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
   @override
   void initState() {
     super.initState();
-    _searchController = TextEditingController();
+    _searchController = TextEditingController(
+      text: ref.read(transactionFilterProvider).search,
+    );
   }
 
   @override
@@ -36,6 +38,11 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
       appBar: AppBar(
         title: const Text('Transactions'),
         actions: [
+          IconButton(
+            tooltip: 'Import transactions',
+            onPressed: () => context.push('/more/sms'),
+            icon: const Icon(Icons.sync_rounded),
+          ),
           IconButton(
             tooltip: 'Record or match account transfer',
             onPressed: () => context.push('/transactions/transfer'),
@@ -73,7 +80,7 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
             ),
           ),
           SizedBox(
-            height: 52,
+            height: 64,
             child: ListView(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               scrollDirection: Axis.horizontal,
@@ -101,6 +108,20 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                       .read(transactionFilterProvider.notifier)
                       .setDirection(TransactionDirection.income),
                 ),
+                for (final pair in [
+                  (TransactionDirection.refund, 'Refunds'),
+                  (TransactionDirection.transferOut, 'Sent transfers'),
+                  (TransactionDirection.transferIn, 'Received transfers'),
+                ]) ...[
+                  const SizedBox(width: 8),
+                  ChoiceChip(
+                    label: Text(pair.$2),
+                    selected: filter.direction == pair.$1,
+                    onSelected: (_) => ref
+                        .read(transactionFilterProvider.notifier)
+                        .setDirection(pair.$1),
+                  ),
+                ],
               ],
             ),
           ),
@@ -117,74 +138,16 @@ class _TransactionsScreenState extends ConsumerState<TransactionsScreen> {
                           filter.search.isNotEmpty || filter.direction != null,
                     )
                   : ListView.separated(
-                      padding: const EdgeInsets.only(bottom: 96),
+                      padding: const EdgeInsets.fromLTRB(4, 2, 4, 96),
                       itemCount: items.length,
                       separatorBuilder: (_, _) => const Divider(indent: 72),
                       itemBuilder: (context, index) =>
-                          _TransactionTile(transaction: items[index]),
+                          LedgerRow(items[index], showSource: true),
                     ),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _TransactionTile extends StatelessWidget {
-  const _TransactionTile({required this.transaction});
-
-  final LedgerTransaction transaction;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final credit = transaction.direction.isCredit;
-    final amountColor = transaction.isExcluded
-        ? colors.onSurfaceVariant
-        : credit
-        ? colors.secondary
-        : colors.error;
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      leading: CircleAvatar(
-        backgroundColor: amountColor.withValues(alpha: 0.12),
-        foregroundColor: amountColor,
-        child: Icon(credit ? Icons.south_west : Icons.north_east),
-      ),
-      title: Text(
-        transaction.description,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        '${transaction.categoryName ?? 'Uncategorized'} · '
-        '${DateFormat.MMMd().format(transaction.occurredAt)}',
-      ),
-      trailing: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            MoneyFormatter.format(
-              transaction.signedAmountPaise,
-              showSign: true,
-            ),
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              color: amountColor,
-              decoration: transaction.isExcluded
-                  ? TextDecoration.lineThrough
-                  : null,
-            ),
-          ),
-          Text(
-            transaction.accountName,
-            style: Theme.of(context).textTheme.labelSmall
-                ?.copyWith(color: colors.onSurfaceVariant),
-          ),
-        ],
-      ),
-      onTap: () => context.push('/transactions/${transaction.id}'),
     );
   }
 }
@@ -197,14 +160,15 @@ class _EmptyTransactions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 16, 24, 80),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const Icon(Icons.receipt_long_outlined, size: 52),
             const SizedBox(height: 16),
             Text(
+              textAlign: TextAlign.center,
               hasFilter ? 'No matching transactions' : 'No transactions yet',
               style: Theme.of(context).textTheme.titleLarge,
             ),

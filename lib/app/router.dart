@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:money_matters/features/accounts/presentation/screens/account_form_screen.dart';
@@ -8,6 +8,7 @@ import 'package:money_matters/features/assistant/presentation/assistant_screen.d
 import 'package:money_matters/features/categories/presentation/categories_screen.dart';
 import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:money_matters/features/data_management/presentation/data_screen.dart';
+import 'package:money_matters/features/imports/presentation/statement_screen.dart';
 import 'package:money_matters/features/planning/presentation/plan_screen.dart';
 import 'package:money_matters/features/settings/presentation/screens/more_screen.dart';
 import 'package:money_matters/features/settings/presentation/screens/preferences_screen.dart';
@@ -20,11 +21,11 @@ import 'package:money_matters/features/transactions/presentation/screens/transac
 import 'package:money_matters/features/transactions/presentation/screens/transactions_screen.dart';
 import 'package:money_matters/features/transactions/presentation/screens/transfer_screen.dart';
 
-final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
+final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
 final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
-    navigatorKey: _rootNavigatorKey,
+    navigatorKey: rootNavigatorKey,
     initialLocation: '/home',
     routes: [
       StatefulShellRoute.indexedStack(
@@ -47,24 +48,26 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'transfer',
-                    parentNavigatorKey: _rootNavigatorKey,
-                    builder: (context, state) => const TransferScreen(),
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => TransferScreen(
+                      match: state.uri.queryParameters['match'] == 'true',
+                    ),
                   ),
                   GoRoute(
                     path: 'add',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const TransactionFormLoader(),
                   ),
                   GoRoute(
-                    path: ':transactionId',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'view/:transactionId',
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => TransactionDetailScreen(
                       transactionId: state.pathParameters['transactionId']!,
                     ),
                   ),
                   GoRoute(
-                    path: ':transactionId/edit',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    path: 'view/:transactionId/edit',
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => TransactionFormLoader(
                       transactionId: state.pathParameters['transactionId']!,
                     ),
@@ -97,48 +100,53 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'assistant',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const AssistantScreen(),
                   ),
                   GoRoute(
                     path: 'assistant-settings',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) =>
                         const AssistantSettingsScreen(),
                   ),
                   GoRoute(
                     path: 'categories',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const CategoriesScreen(),
                   ),
                   GoRoute(
+                    path: 'statement',
+                    parentNavigatorKey: rootNavigatorKey,
+                    builder: (context, state) => const StatementScreen(),
+                  ),
+                  GoRoute(
                     path: 'data',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const DataScreen(),
                   ),
                   GoRoute(
                     path: 'privacy',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const PrivacyScreen(),
                   ),
                   GoRoute(
                     path: 'preferences',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const PreferencesScreen(),
                   ),
                   GoRoute(
                     path: 'accounts',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const AccountsScreen(),
                     routes: [
                       GoRoute(
                         path: 'add',
-                        parentNavigatorKey: _rootNavigatorKey,
+                        parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => const AccountFormLoader(),
                       ),
                       GoRoute(
                         path: ':accountId/edit',
-                        parentNavigatorKey: _rootNavigatorKey,
+                        parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => AccountFormLoader(
                           accountId: state.pathParameters['accountId']!,
                         ),
@@ -147,12 +155,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                   ),
                   GoRoute(
                     path: 'sms',
-                    parentNavigatorKey: _rootNavigatorKey,
+                    parentNavigatorKey: rootNavigatorKey,
                     builder: (context, state) => const SmsIntelligenceScreen(),
                     routes: [
                       GoRoute(
                         path: 'review',
-                        parentNavigatorKey: _rootNavigatorKey,
+                        parentNavigatorKey: rootNavigatorKey,
                         builder: (context, state) => const SmsReviewScreen(),
                       ),
                     ],

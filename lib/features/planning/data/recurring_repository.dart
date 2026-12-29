@@ -16,11 +16,52 @@ class RecurringRepository {
   RecurringRepository(this.db);
   final AppDatabase db;
 
-  Stream<List<RecurringTransaction>> watchTracked() =>
-      (db.select(db.recurringTransactions)
-            ..where((row) => row.isActive.equals(true))
-            ..orderBy([(row) => OrderingTerm.asc(row.nextExpectedAt)]))
-          .watch();
+  Stream<List<RecurringTransaction>> watchTracked() {
+    final plans = db.recurringTransactions;
+    final tx = db.transactions;
+    final latest = tx.occurredAt.max();
+    final query =
+        db.select(plans).join([
+            leftOuterJoin(
+              tx,
+              tx.accountId.equalsExp(plans.accountId) &
+                  tx.merchantId.equalsExp(plans.merchantId) &
+                  tx.amountPaise.equalsExp(plans.expectedAmountPaise) &
+                  tx.direction.equals('expense') &
+                  tx.status.equals('posted') &
+                  tx.needsReview.equals(false) &
+                  tx.isExcluded.equals(false),
+              useColumns: false,
+            ),
+          ])
+          ..where(plans.isActive.equals(true))
+          ..addColumns([latest])
+          ..groupBy([plans.id]);
+    return query.watch().map(
+      (rows) =>
+          rows.map((row) {
+            final plan = row.readTable(plans);
+            final last = row.read(latest);
+            if (last == null) return plan;
+            return plan.copyWith(
+              lastSeenAt: Value(last),
+              nextExpectedAt: Value(_next(last, plan.frequency == 'Weekly')),
+            );
+          }).toList()..sort(
+            (a, b) => (a.nextExpectedAt?.millisecondsSinceEpoch ?? 0).compareTo(
+              b.nextExpectedAt?.millisecondsSinceEpoch ?? 0,
+            ),
+          ),
+    );
+  }
+
+  DateTime _next(DateTime date, bool weekly) => weekly
+      ? DateTime(date.year, date.month, date.day + 7)
+      : DateTime(
+          date.year,
+          date.month + 1,
+          math.min(date.day, DateTime(date.year, date.month + 2, 0).day),
+        );
 
   Stream<List<RecurringSuggestion>> watchSuggestions(DateTime now) {
     final entries = db.transactions;
@@ -69,13 +110,7 @@ class RecurringRepository {
         final monthly = gaps.every((gap) => gap >= 25 && gap <= 35);
         if (!weekly && !monthly) continue;
         final date = latest.occurredAt;
-        final next = weekly
-            ? DateTime(date.year, date.month, date.day + 7)
-            : DateTime(
-                date.year,
-                date.month + 1,
-                math.min(date.day, DateTime(date.year, date.month + 2, 0).day),
-              );
+        final next = _next(date, weekly);
         result.add((
           id: group.key,
           last: latest,

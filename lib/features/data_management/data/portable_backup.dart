@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:isolate';
-import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:drift/drift.dart';
@@ -38,7 +37,7 @@ class PortableBackup {
                 (await db
                         .customSelect(
                           table == 'sms_records'
-                              ? 'SELECT id, fingerprint, sender, NULL AS message_body, received_at, '
+                              ? 'SELECT id, source, fingerprint, sender, NULL AS message_body, received_at, '
                                     'processed_at, parse_status, parsed_transaction_id, failure_reason FROM sms_records'
                               : 'SELECT * FROM "$table"',
                         )
@@ -62,7 +61,7 @@ class PortableBackup {
     }
     final decoded = await _decryptOffThread(bytes, password);
     if (decoded is! Map ||
-        decoded['schema'] != db.schemaVersion ||
+        ![1, db.schemaVersion].contains(decoded['schema']) ||
         decoded['tables'] is! Map) {
       throw const FormatException(
         'This backup format is incompatible with this app.',
@@ -88,6 +87,16 @@ class PortableBackup {
             throw const FormatException('Backup is missing required records.');
           }
           for (final row in rows) {
+            if (decoded['schema'] == 1 && row is Map) {
+              if (table == 'sms_records') row['source'] = 'sms';
+              if (table == 'transactions') {
+                row.addAll({
+                  'review_reason': null,
+                  'possible_duplicate_id': null,
+                  'review_before_transfer': 0,
+                });
+              }
+            }
             if (row is! Map ||
                 row.length != columns[table]!.length ||
                 row.keys.any((key) => !columns[table]!.contains(key))) {
@@ -105,9 +114,14 @@ class PortableBackup {
         }
       });
       // Re-establish catch-up explicitly on the destination device.
-      await (db.delete(
-        db.syncState,
-      )..where((row) => row.key.equals('sms-inbox'))).go();
+      await (db.delete(db.syncState)..where(
+            (row) =>
+                row.key.isIn(['sms-inbox', 'gmail', 'notification']) |
+                row.key.like('category:%') |
+                row.key.like('hint:%') |
+                row.key.like('account-link:%'),
+          ))
+          .go();
       if ((await db.customSelect('PRAGMA foreign_key_check').get())
           .isNotEmpty) {
         throw const FormatException('Backup contains inconsistent records.');

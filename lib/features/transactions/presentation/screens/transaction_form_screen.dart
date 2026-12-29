@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -7,6 +7,9 @@ import 'package:money_matters/features/accounts/presentation/providers/account_p
 import 'package:money_matters/features/categories/presentation/providers/category_providers.dart';
 import 'package:money_matters/features/transactions/domain/entities/ledger_transaction.dart';
 import 'package:money_matters/features/transactions/presentation/providers/transaction_providers.dart';
+
+import 'package:money_matters/features/imports/data/account_links.dart';
+import 'package:money_matters/shared/providers/database_provider.dart';
 
 class TransactionFormLoader extends ConsumerWidget {
   const TransactionFormLoader({this.transactionId, super.key});
@@ -49,6 +52,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   late final TextEditingController _noteController;
   late TransactionDirection _direction;
   late DateTime _occurredAt;
+  bool _rememberAccount = false;
   late String? _accountId;
   late String? _categoryId;
   late bool _isExcluded;
@@ -69,7 +73,11 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     _noteController = TextEditingController(text: transaction?.note);
     _direction = transaction?.direction ?? TransactionDirection.expense;
     _occurredAt = transaction?.occurredAt ?? DateTime.now();
-    _accountId = transaction?.accountId;
+    _accountId =
+        transaction?.needsReview == true &&
+            transaction?.reviewReason == 'Choose account'
+        ? null
+        : transaction?.accountId;
     _categoryId = transaction?.categoryId;
     _isExcluded = transaction?.isExcluded ?? false;
   }
@@ -86,8 +94,10 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
     final date = await showDatePicker(
       context: context,
       initialDate: _occurredAt,
-      firstDate: DateTime(2000),
-      lastDate: DateTime.now().add(const Duration(days: 1)),
+      firstDate: DateTime(1900),
+      lastDate: _occurredAt.isAfter(DateTime.now())
+          ? _occurredAt
+          : DateTime.now(),
     );
     if (date == null) return;
     setState(() {
@@ -123,7 +133,14 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
       if (widget.initial == null) {
         await repository.create(draft);
       } else {
-        await repository.update(widget.initial!.id, draft);
+        final db = ref.read(databaseProvider);
+        await db.transaction(() async {
+          if (_rememberAccount && !_isExcluded) {
+            await AccountLinks(db)
+                .remember(widget.initial!.id, draft.accountId);
+          }
+          await repository.update(widget.initial!.id, draft);
+        });
       }
       if (mounted) context.pop();
     } on Object catch (error) {
@@ -145,6 +162,9 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
   Widget build(BuildContext context) {
     final accounts = ref.watch(accountsProvider).value ?? const [];
     final categories = ref.watch(categoriesProvider).value ?? const [];
+    final hint = widget.initial?.reviewReason == 'Choose account'
+        ? ref.watch(accountHintProvider(widget.initial!.id)).value
+        : null;
     final categoryKind = _direction == TransactionDirection.expense
         ? 'expense'
         : 'income';
@@ -176,7 +196,11 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                   icon: Icon(Icons.south_west),
                 ),
               ],
-              selected: {_direction},
+              selected: {
+                _direction == TransactionDirection.refund
+                    ? TransactionDirection.income
+                    : _direction,
+              },
               showSelectedIcon: false,
               onSelectionChanged: (selection) => setState(() {
                 _direction = selection.first;
@@ -186,6 +210,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
             const SizedBox(height: 20),
             TextFormField(
               controller: _amountController,
+              style: Theme.of(context).textTheme.headlineSmall,
               autofocus: widget.initial == null,
               decoration: const InputDecoration(
                 labelText: 'Amount',
@@ -202,6 +227,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
             const SizedBox(height: 16),
             TextFormField(
               controller: _descriptionController,
+              maxLength: 240,
               decoration: const InputDecoration(
                 labelText: 'Description',
                 hintText: 'What was this for?',
@@ -213,6 +239,7 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
             ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue: accounts.any((item) => item.id == _accountId)
                   ? _accountId
                   : null,
@@ -221,14 +248,36 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                 for (final account in accounts)
                   DropdownMenuItem(
                     value: account.id,
-                    child: Text(account.name),
+                    child: Text(
+                      account.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (value) => setState(() => _accountId = value),
               validator: (value) => value == null ? 'Choose an account.' : null,
             ),
+            if (hint != null)
+              CheckboxListTile(
+                value: _rememberAccount,
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Remember this account'),
+                subtitle: Text('Use for future SMS from $hint'),
+                onChanged: (v) => setState(() => _rememberAccount = v == true),
+              ),
+            if (widget.initial?.reviewReason == 'Choose account')
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: () => context.push('/more/accounts/add'),
+                  icon: const Icon(Icons.add),
+                  label: const Text('Add account'),
+                ),
+              ),
             const SizedBox(height: 16),
             DropdownButtonFormField<String>(
+              isExpanded: true,
               initialValue:
                   relevantCategories.any((item) => item.id == _categoryId)
                   ? _categoryId
@@ -238,7 +287,11 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                 for (final category in relevantCategories)
                   DropdownMenuItem(
                     value: category.id,
-                    child: Text(category.name),
+                    child: Text(
+                      category.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ),
               ],
               onChanged: (value) => setState(() => _categoryId = value),
@@ -271,12 +324,20 @@ class _TransactionFormScreenState extends ConsumerState<TransactionFormScreen> {
                 'Keep it in the ledger without changing totals.',
               ),
               value: _isExcluded,
-              onChanged: (value) => setState(() => _isExcluded = value),
+              onChanged: (widget.initial?.status ?? 'posted') != 'posted'
+                  ? null
+                  : (value) => setState(() => _isExcluded = value),
             ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: Text(_saving ? 'Saving…' : 'Save transaction'),
+              child: Text(
+                _saving
+                    ? 'Saving…'
+                    : widget.initial?.needsReview == true && !_isExcluded
+                    ? 'Save and approve'
+                    : 'Save transaction',
+              ),
             ),
           ],
         ),

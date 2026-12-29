@@ -1,9 +1,15 @@
 # Money Matters
 
 Money Matters is an offline-first personal finance app for Android. It keeps
-an encrypted INR ledger, imports bank SMS alerts with permission, and tracks
+an encrypted INR ledger, imports bank alerts and statements with permission, and tracks
 spending, credit cards, budgets, recurring payments, and savings goals. The
 assistant works offline, with optional OpenAI or Google Gemini explanations.
+
+Use **More → Import & sync** to choose SMS, supported app notifications,
+Gmail, pasted alerts or a bank CSV or PDF. **Review imports** keeps uncertain
+matches outside confirmed balances. Direct Gmail sync requires the owner's
+Android OAuth registration. See the [import guide](docs/IMPORTS.md) for
+setup, example files and matching behavior.
 
 ## Development
 

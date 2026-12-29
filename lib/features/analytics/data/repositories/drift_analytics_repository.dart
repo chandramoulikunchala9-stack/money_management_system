@@ -73,17 +73,22 @@ class DriftAnalyticsRepository implements AnalyticsRepository {
         transaction.direction,
       );
 
-      if (direction == TransactionDirection.expense) {
-        expenses += transaction.amountPaise;
-        dailyExpenses[date] =
-            (dailyExpenses[date] ?? 0) + transaction.amountPaise;
+      final adjustment =
+          direction == TransactionDirection.refund &&
+          transaction.originalTransactionId != null;
+      if (direction == TransactionDirection.expense || adjustment) {
+        final spent = adjustment
+            ? -transaction.amountPaise
+            : transaction.amountPaise;
+        expenses += spent;
+        dailyExpenses[date] = (dailyExpenses[date] ?? 0) + spent;
         final id = category?.id ?? 'uncategorized';
         final existing = categoryTotals[id];
         categoryTotals[id] = CategorySpending(
           categoryId: id,
           name: category?.name ?? 'Uncategorized',
           colorValue: category?.colorValue ?? 0xFF64748B,
-          amountPaise: (existing?.amountPaise ?? 0) + transaction.amountPaise,
+          amountPaise: (existing?.amountPaise ?? 0) + spent,
         );
       } else if (direction == TransactionDirection.income ||
           direction == TransactionDirection.refund) {
@@ -138,8 +143,9 @@ class DriftAnalyticsRepository implements AnalyticsRepository {
       );
     }
 
-    final categories = categoryTotals.values.toList()
-      ..sort((a, b) => b.amountPaise.compareTo(a.amountPaise));
+    final categories =
+        categoryTotals.values.where((row) => row.amountPaise != 0).toList()
+          ..sort((a, b) => b.amountPaise.compareTo(a.amountPaise));
     return AnalyticsSummary(
       incomePaise: income,
       expensePaise: expenses,

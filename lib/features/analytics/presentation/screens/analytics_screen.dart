@@ -1,7 +1,10 @@
 import 'dart:math' as math;
 
+import 'package:money_matters/features/dashboard/presentation/screens/dashboard_screen.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
+
 import 'package:fl_chart/fl_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:money_matters/core/utils/money_formatter.dart';
@@ -33,7 +36,7 @@ class AnalyticsScreen extends ConsumerWidget {
           children: [
             const DateRangeSelector(),
             const SizedBox(height: 28),
-            _SummaryHeader(summary: data),
+            FlowSummary(data),
             if (previous != null) ...[
               const SizedBox(height: 20),
               ListTile(
@@ -61,7 +64,13 @@ class AnalyticsScreen extends ConsumerWidget {
               ),
             ),
             const SizedBox(height: 20),
-            SizedBox(height: 220, child: _CashFlowChart(summary: data)),
+            Panel(
+              inset: 14,
+              child: SizedBox(
+                height: 220,
+                child: _CashFlowChart(summary: data),
+              ),
+            ),
             const SizedBox(height: 36),
             Text(
               'Spending by category',
@@ -83,81 +92,6 @@ class AnalyticsScreen extends ConsumerWidget {
   }
 }
 
-class _SummaryHeader extends StatelessWidget {
-  const _SummaryHeader({required this.summary});
-
-  final AnalyticsSummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Net cash flow',
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(color: colors.onSurfaceVariant),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          MoneyFormatter.format(summary.netPaise, showSign: true),
-          style: Theme.of(context).textTheme.displaySmall?.copyWith(
-            color: summary.netPaise >= 0 ? colors.primary : colors.error,
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Row(
-          children: [
-            Expanded(
-              child: _LabelValue(
-                label: 'Income',
-                value: MoneyFormatter.format(summary.incomePaise),
-                color: colors.secondary,
-              ),
-            ),
-            Expanded(
-              child: _LabelValue(
-                label: 'Expenses',
-                value: MoneyFormatter.format(summary.expensePaise),
-                color: colors.error,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _LabelValue extends StatelessWidget {
-  const _LabelValue({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final String value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: color, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 4),
-        Text(value, style: Theme.of(context).textTheme.titleMedium),
-      ],
-    );
-  }
-}
-
 class _CashFlowChart extends StatelessWidget {
   const _CashFlowChart({required this.summary});
 
@@ -168,7 +102,10 @@ class _CashFlowChart extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final points = summary.cashFlow;
     final largest = points.fold<int>(0, (value, point) {
-      return math.max(value, math.max(point.incomePaise, point.expensePaise));
+      return math.max(
+        value,
+        math.max(point.incomePaise, point.expensePaise.abs()),
+      );
     });
     if (largest == 0) {
       return const Center(child: Text('No cash flow to chart yet.'));
@@ -176,6 +113,10 @@ class _CashFlowChart extends StatelessWidget {
     final labelStep = math.max(1, (points.length / 5).ceil());
     return BarChart(
       BarChartData(
+        minY: math.min(
+          0.0,
+          points.map((e) => e.expensePaise / 100).reduce(math.min) * 1.15,
+        ),
         maxY: largest / 100 * 1.15,
         alignment: BarChartAlignment.spaceAround,
         gridData: FlGridData(
@@ -218,11 +159,11 @@ class _CashFlowChart extends StatelessWidget {
           for (var index = 0; index < points.length; index++)
             BarChartGroupData(
               x: index,
-              barsSpace: 2,
+              barsSpace: 1,
               barRods: [
                 BarChartRodData(
                   toY: points[index].incomePaise / 100,
-                  width: 5,
+                  width: (110 / points.length).clamp(1.0, 7.0),
                   color: colors.secondary,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(3),
@@ -230,7 +171,7 @@ class _CashFlowChart extends StatelessWidget {
                 ),
                 BarChartRodData(
                   toY: points[index].expensePaise / 100,
-                  width: 5,
+                  width: (110 / points.length).clamp(1.0, 7.0),
                   color: colors.error,
                   borderRadius: const BorderRadius.vertical(
                     top: Radius.circular(3),
@@ -271,7 +212,7 @@ class _CategoryRow extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           LinearProgressIndicator(
-            value: fraction,
+            value: fraction.clamp(0.0, 1.0),
             minHeight: 8,
             borderRadius: BorderRadius.circular(8),
             color: color,

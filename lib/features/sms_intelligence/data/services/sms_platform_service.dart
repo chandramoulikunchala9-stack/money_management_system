@@ -14,10 +14,20 @@ class SmsPlatformService {
   }
 
   Future<List<RawSms>> scanInbox({DateTime? since, int limit = 1000}) async {
+    return page(since: since, limit: limit);
+  }
+
+  Future<List<RawSms>> page({
+    DateTime? since,
+    required int limit,
+    RawSms? after,
+  }) async {
     if (!Platform.isAndroid) return const [];
     final result = await _methods.invokeListMethod<Object?>('scanInbox', {
       'sinceMillis': since?.millisecondsSinceEpoch,
       'limit': limit,
+      'afterDate': after?.receivedAt.millisecondsSinceEpoch,
+      'afterId': after?.id,
     });
     return _decode(result);
   }

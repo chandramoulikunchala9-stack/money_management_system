@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:money_matters/core/database/app_database.dart';
@@ -6,6 +6,8 @@ import 'package:money_matters/core/utils/money_formatter.dart';
 import 'package:money_matters/features/categories/presentation/providers/category_providers.dart';
 import 'package:money_matters/features/planning/data/planning_repository.dart';
 import 'package:money_matters/features/planning/data/recurring_repository.dart';
+
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
 
 class PlanScreen extends ConsumerStatefulWidget {
   const PlanScreen({super.key});
@@ -225,17 +227,50 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final categoriesReady = ref.watch(categoriesProvider).hasValue;
     final tracked = ref.watch(trackedPaymentsProvider);
     final suggestions = ref.watch(recurringSuggestionsProvider);
+    final total =
+        budgets.value?.fold<int>(0, (n, row) => n + row.budget.limitPaise) ?? 0;
+    final spent = budgets.value?.fold<int>(0, (n, row) => n + row.spent) ?? 0;
+    final left = total - spent;
+    final month = DateFormat.yMMMM().format(_month);
     return Scaffold(
       appBar: AppBar(title: const Text('Plan')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
         children: [
+          if (total > 0)
+            SummaryPanel(
+              label: '${left < 0 ? "Over budget" : "Budget left"} · $month',
+              amount: MoneyFormatter.format(left.abs()),
+              bottom: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  LinearProgressIndicator(
+                    value: (spent / total).clamp(0.0, 1.0),
+                    minHeight: 10,
+                    color: Color(left < 0 ? 0xFFFFB8A7 : 0xFF7CE9C4),
+                    backgroundColor: Colors.white24,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    '${MoneyFormatter.format(spent)} spent of ${MoneyFormatter.format(total)}',
+                  ),
+                ],
+              ),
+            )
+          else if (budgets.hasValue)
+            SummaryPanel(
+              label: 'Monthly plan',
+              amount: month,
+              bottom: const Text(
+                'Set category limits to track your remaining budget.',
+              ),
+            ),
           _section(
             'Monthly budgets',
             'Set limit',
             categoriesReady ? _editBudget : null,
           ),
-          Text(DateFormat.yMMMM().format(_month)),
+
           ..._rows(budgets, 'Set a spending limit for a category.', (entry) {
             final left = entry.budget.limitPaise - entry.spent;
             return _progress(
@@ -255,7 +290,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               overBudget: left < 0,
             );
           }),
-          const SizedBox(height: 28),
+
           _section('Savings goals', 'Add goal', _editGoal),
           ..._rows(goals, 'Create a goal and update the amount saved as you go.', (
             goal,
@@ -276,11 +311,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               ),
             );
           }),
-          const SizedBox(height: 28),
+
           _section('Recurring payments', null, null),
           ..._rows(
             tracked,
-            'Tracked payments appear here.',
+            '',
             (payment) => ListTile(
               contentPadding: EdgeInsets.zero,
               title: Text(payment.name),
@@ -334,19 +369,44 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     String empty,
     Widget Function(T) row,
   ) => state.when(
-    data: (items) => items.isEmpty ? [Text(empty)] : items.map(row).toList(),
+    data: (items) => items.isEmpty
+        ? [
+            if (empty.isNotEmpty)
+              Panel(
+                inset: 18,
+                child: Row(
+                  children: [
+                    const Glyph(Icons.tips_and_updates_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text(empty)),
+                  ],
+                ),
+              ),
+          ]
+        : [
+            Panel(
+              child: Column(
+                children: [
+                  for (final (index, item) in items.indexed) ...[
+                    if (index > 0) const Divider(indent: 16, endIndent: 16),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 6,
+                      ),
+                      child: row(item),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ],
     loading: () => [const LinearProgressIndicator()],
     error: (_, _) => [const Text('Could not load this section.')],
   );
 
-  Widget _section(String title, String? action, VoidCallback? onPressed) => Row(
-    children: [
-      Expanded(
-        child: Text(title, style: Theme.of(context).textTheme.titleLarge),
-      ),
-      if (action != null) TextButton(onPressed: onPressed, child: Text(action)),
-    ],
-  );
+  Widget _section(String title, String? action, VoidCallback? onPressed) =>
+      BlockTitle(title, action: action, onTap: onPressed);
 
   Widget _progress(
     String name,
@@ -363,7 +423,7 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
       children: [
         ListTile(
           contentPadding: EdgeInsets.zero,
-          title: Text(name),
+          title: Text(name, style: Theme.of(context).textTheme.titleSmall),
           subtitle: Text(detail.isEmpty ? amount : '$amount\n$detail'),
           onTap: onEdit,
           trailing: PopupMenuButton<bool>(
@@ -376,7 +436,9 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
         ),
         LinearProgressIndicator(
           value: progress.clamp(0.0, 1.0),
-          color: overBudget ? Theme.of(context).colorScheme.error : null,
+          color: overBudget
+              ? Theme.of(context).colorScheme.error
+              : Theme.of(context).colorScheme.secondary,
         ),
       ],
     ),

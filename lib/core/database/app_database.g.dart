@@ -2127,6 +2127,16 @@ class $SmsRecordsTable extends SmsRecords
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _sourceMeta = const VerificationMeta('source');
+  @override
+  late final GeneratedColumn<String> source = GeneratedColumn<String>(
+    'source',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('sms'),
+  );
   static const VerificationMeta _fingerprintMeta = const VerificationMeta(
     'fingerprint',
   );
@@ -2218,6 +2228,7 @@ class $SmsRecordsTable extends SmsRecords
   @override
   List<GeneratedColumn> get $columns => [
     id,
+    source,
     fingerprint,
     sender,
     messageBody,
@@ -2243,6 +2254,12 @@ class $SmsRecordsTable extends SmsRecords
       context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
     } else if (isInserting) {
       context.missing(_idMeta);
+    }
+    if (data.containsKey('source')) {
+      context.handle(
+        _sourceMeta,
+        source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
+      );
     }
     if (data.containsKey('fingerprint')) {
       context.handle(
@@ -2329,6 +2346,10 @@ class $SmsRecordsTable extends SmsRecords
         DriftSqlType.string,
         data['${effectivePrefix}id'],
       )!,
+      source: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source'],
+      )!,
       fingerprint: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}fingerprint'],
@@ -2372,6 +2393,7 @@ class $SmsRecordsTable extends SmsRecords
 
 class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   final String id;
+  final String source;
   final String fingerprint;
   final String sender;
   final String? messageBody;
@@ -2382,6 +2404,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   final String? failureReason;
   const SmsRecord({
     required this.id,
+    required this.source,
     required this.fingerprint,
     required this.sender,
     this.messageBody,
@@ -2395,6 +2418,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   Map<String, Expression> toColumns(bool nullToAbsent) {
     final map = <String, Expression>{};
     map['id'] = Variable<String>(id);
+    map['source'] = Variable<String>(source);
     map['fingerprint'] = Variable<String>(fingerprint);
     map['sender'] = Variable<String>(sender);
     if (!nullToAbsent || messageBody != null) {
@@ -2417,6 +2441,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   SmsRecordsCompanion toCompanion(bool nullToAbsent) {
     return SmsRecordsCompanion(
       id: Value(id),
+      source: Value(source),
       fingerprint: Value(fingerprint),
       sender: Value(sender),
       messageBody: messageBody == null && nullToAbsent
@@ -2443,6 +2468,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return SmsRecord(
       id: serializer.fromJson<String>(json['id']),
+      source: serializer.fromJson<String>(json['source']),
       fingerprint: serializer.fromJson<String>(json['fingerprint']),
       sender: serializer.fromJson<String>(json['sender']),
       messageBody: serializer.fromJson<String?>(json['messageBody']),
@@ -2460,6 +2486,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
     serializer ??= driftRuntimeOptions.defaultSerializer;
     return <String, dynamic>{
       'id': serializer.toJson<String>(id),
+      'source': serializer.toJson<String>(source),
       'fingerprint': serializer.toJson<String>(fingerprint),
       'sender': serializer.toJson<String>(sender),
       'messageBody': serializer.toJson<String?>(messageBody),
@@ -2473,6 +2500,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
 
   SmsRecord copyWith({
     String? id,
+    String? source,
     String? fingerprint,
     String? sender,
     Value<String?> messageBody = const Value.absent(),
@@ -2483,6 +2511,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
     Value<String?> failureReason = const Value.absent(),
   }) => SmsRecord(
     id: id ?? this.id,
+    source: source ?? this.source,
     fingerprint: fingerprint ?? this.fingerprint,
     sender: sender ?? this.sender,
     messageBody: messageBody.present ? messageBody.value : this.messageBody,
@@ -2499,6 +2528,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   SmsRecord copyWithCompanion(SmsRecordsCompanion data) {
     return SmsRecord(
       id: data.id.present ? data.id.value : this.id,
+      source: data.source.present ? data.source.value : this.source,
       fingerprint: data.fingerprint.present
           ? data.fingerprint.value
           : this.fingerprint,
@@ -2528,6 +2558,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   String toString() {
     return (StringBuffer('SmsRecord(')
           ..write('id: $id, ')
+          ..write('source: $source, ')
           ..write('fingerprint: $fingerprint, ')
           ..write('sender: $sender, ')
           ..write('messageBody: $messageBody, ')
@@ -2543,6 +2574,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
   @override
   int get hashCode => Object.hash(
     id,
+    source,
     fingerprint,
     sender,
     messageBody,
@@ -2557,6 +2589,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
       identical(this, other) ||
       (other is SmsRecord &&
           other.id == this.id &&
+          other.source == this.source &&
           other.fingerprint == this.fingerprint &&
           other.sender == this.sender &&
           other.messageBody == this.messageBody &&
@@ -2569,6 +2602,7 @@ class SmsRecord extends DataClass implements Insertable<SmsRecord> {
 
 class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   final Value<String> id;
+  final Value<String> source;
   final Value<String> fingerprint;
   final Value<String> sender;
   final Value<String?> messageBody;
@@ -2580,6 +2614,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   final Value<int> rowid;
   const SmsRecordsCompanion({
     this.id = const Value.absent(),
+    this.source = const Value.absent(),
     this.fingerprint = const Value.absent(),
     this.sender = const Value.absent(),
     this.messageBody = const Value.absent(),
@@ -2592,6 +2627,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   });
   SmsRecordsCompanion.insert({
     required String id,
+    this.source = const Value.absent(),
     required String fingerprint,
     required String sender,
     this.messageBody = const Value.absent(),
@@ -2607,6 +2643,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
        receivedAt = Value(receivedAt);
   static Insertable<SmsRecord> custom({
     Expression<String>? id,
+    Expression<String>? source,
     Expression<String>? fingerprint,
     Expression<String>? sender,
     Expression<String>? messageBody,
@@ -2619,6 +2656,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
+      if (source != null) 'source': source,
       if (fingerprint != null) 'fingerprint': fingerprint,
       if (sender != null) 'sender': sender,
       if (messageBody != null) 'message_body': messageBody,
@@ -2634,6 +2672,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
 
   SmsRecordsCompanion copyWith({
     Value<String>? id,
+    Value<String>? source,
     Value<String>? fingerprint,
     Value<String>? sender,
     Value<String?>? messageBody,
@@ -2646,6 +2685,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   }) {
     return SmsRecordsCompanion(
       id: id ?? this.id,
+      source: source ?? this.source,
       fingerprint: fingerprint ?? this.fingerprint,
       sender: sender ?? this.sender,
       messageBody: messageBody ?? this.messageBody,
@@ -2663,6 +2703,9 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
     final map = <String, Expression>{};
     if (id.present) {
       map['id'] = Variable<String>(id.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(source.value);
     }
     if (fingerprint.present) {
       map['fingerprint'] = Variable<String>(fingerprint.value);
@@ -2700,6 +2743,7 @@ class SmsRecordsCompanion extends UpdateCompanion<SmsRecord> {
   String toString() {
     return (StringBuffer('SmsRecordsCompanion(')
           ..write('id: $id, ')
+          ..write('source: $source, ')
           ..write('fingerprint: $fingerprint, ')
           ..write('sender: $sender, ')
           ..write('messageBody: $messageBody, ')
@@ -2945,6 +2989,42 @@ class $TransactionsTable extends Transactions
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _reviewReasonMeta = const VerificationMeta(
+    'reviewReason',
+  );
+  @override
+  late final GeneratedColumn<String> reviewReason = GeneratedColumn<String>(
+    'review_reason',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _possibleDuplicateIdMeta =
+      const VerificationMeta('possibleDuplicateId');
+  @override
+  late final GeneratedColumn<String> possibleDuplicateId =
+      GeneratedColumn<String>(
+        'possible_duplicate_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _reviewBeforeTransferMeta =
+      const VerificationMeta('reviewBeforeTransfer');
+  @override
+  late final GeneratedColumn<bool> reviewBeforeTransfer = GeneratedColumn<bool>(
+    'review_before_transfer',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("review_before_transfer" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _occurredAtMeta = const VerificationMeta(
     'occurredAt',
   );
@@ -2998,6 +3078,9 @@ class $TransactionsTable extends Transactions
     dedupeKey,
     isExcluded,
     needsReview,
+    reviewReason,
+    possibleDuplicateId,
+    reviewBeforeTransfer,
     occurredAt,
     createdAt,
     updatedAt,
@@ -3153,6 +3236,33 @@ class $TransactionsTable extends Transactions
         ),
       );
     }
+    if (data.containsKey('review_reason')) {
+      context.handle(
+        _reviewReasonMeta,
+        reviewReason.isAcceptableOrUnknown(
+          data['review_reason']!,
+          _reviewReasonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('possible_duplicate_id')) {
+      context.handle(
+        _possibleDuplicateIdMeta,
+        possibleDuplicateId.isAcceptableOrUnknown(
+          data['possible_duplicate_id']!,
+          _possibleDuplicateIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('review_before_transfer')) {
+      context.handle(
+        _reviewBeforeTransferMeta,
+        reviewBeforeTransfer.isAcceptableOrUnknown(
+          data['review_before_transfer']!,
+          _reviewBeforeTransferMeta,
+        ),
+      );
+    }
     if (data.containsKey('occurred_at')) {
       context.handle(
         _occurredAtMeta,
@@ -3258,6 +3368,18 @@ class $TransactionsTable extends Transactions
         DriftSqlType.bool,
         data['${effectivePrefix}needs_review'],
       )!,
+      reviewReason: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}review_reason'],
+      ),
+      possibleDuplicateId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}possible_duplicate_id'],
+      ),
+      reviewBeforeTransfer: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}review_before_transfer'],
+      )!,
       occurredAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}occurred_at'],
@@ -3298,6 +3420,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
   final String? dedupeKey;
   final bool isExcluded;
   final bool needsReview;
+  final String? reviewReason;
+  final String? possibleDuplicateId;
+  final bool reviewBeforeTransfer;
   final DateTime occurredAt;
   final DateTime createdAt;
   final DateTime updatedAt;
@@ -3320,6 +3445,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     this.dedupeKey,
     required this.isExcluded,
     required this.needsReview,
+    this.reviewReason,
+    this.possibleDuplicateId,
+    required this.reviewBeforeTransfer,
     required this.occurredAt,
     required this.createdAt,
     required this.updatedAt,
@@ -3363,6 +3491,13 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     }
     map['is_excluded'] = Variable<bool>(isExcluded);
     map['needs_review'] = Variable<bool>(needsReview);
+    if (!nullToAbsent || reviewReason != null) {
+      map['review_reason'] = Variable<String>(reviewReason);
+    }
+    if (!nullToAbsent || possibleDuplicateId != null) {
+      map['possible_duplicate_id'] = Variable<String>(possibleDuplicateId);
+    }
+    map['review_before_transfer'] = Variable<bool>(reviewBeforeTransfer);
     map['occurred_at'] = Variable<DateTime>(occurredAt);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -3405,6 +3540,13 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           : Value(dedupeKey),
       isExcluded: Value(isExcluded),
       needsReview: Value(needsReview),
+      reviewReason: reviewReason == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reviewReason),
+      possibleDuplicateId: possibleDuplicateId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(possibleDuplicateId),
+      reviewBeforeTransfer: Value(reviewBeforeTransfer),
       occurredAt: Value(occurredAt),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
@@ -3441,6 +3583,13 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       dedupeKey: serializer.fromJson<String?>(json['dedupeKey']),
       isExcluded: serializer.fromJson<bool>(json['isExcluded']),
       needsReview: serializer.fromJson<bool>(json['needsReview']),
+      reviewReason: serializer.fromJson<String?>(json['reviewReason']),
+      possibleDuplicateId: serializer.fromJson<String?>(
+        json['possibleDuplicateId'],
+      ),
+      reviewBeforeTransfer: serializer.fromJson<bool>(
+        json['reviewBeforeTransfer'],
+      ),
       occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
@@ -3470,6 +3619,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       'dedupeKey': serializer.toJson<String?>(dedupeKey),
       'isExcluded': serializer.toJson<bool>(isExcluded),
       'needsReview': serializer.toJson<bool>(needsReview),
+      'reviewReason': serializer.toJson<String?>(reviewReason),
+      'possibleDuplicateId': serializer.toJson<String?>(possibleDuplicateId),
+      'reviewBeforeTransfer': serializer.toJson<bool>(reviewBeforeTransfer),
       'occurredAt': serializer.toJson<DateTime>(occurredAt),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
@@ -3495,6 +3647,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     Value<String?> dedupeKey = const Value.absent(),
     bool? isExcluded,
     bool? needsReview,
+    Value<String?> reviewReason = const Value.absent(),
+    Value<String?> possibleDuplicateId = const Value.absent(),
+    bool? reviewBeforeTransfer,
     DateTime? occurredAt,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -3525,6 +3680,11 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     dedupeKey: dedupeKey.present ? dedupeKey.value : this.dedupeKey,
     isExcluded: isExcluded ?? this.isExcluded,
     needsReview: needsReview ?? this.needsReview,
+    reviewReason: reviewReason.present ? reviewReason.value : this.reviewReason,
+    possibleDuplicateId: possibleDuplicateId.present
+        ? possibleDuplicateId.value
+        : this.possibleDuplicateId,
+    reviewBeforeTransfer: reviewBeforeTransfer ?? this.reviewBeforeTransfer,
     occurredAt: occurredAt ?? this.occurredAt,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -3571,6 +3731,15 @@ class Transaction extends DataClass implements Insertable<Transaction> {
       needsReview: data.needsReview.present
           ? data.needsReview.value
           : this.needsReview,
+      reviewReason: data.reviewReason.present
+          ? data.reviewReason.value
+          : this.reviewReason,
+      possibleDuplicateId: data.possibleDuplicateId.present
+          ? data.possibleDuplicateId.value
+          : this.possibleDuplicateId,
+      reviewBeforeTransfer: data.reviewBeforeTransfer.present
+          ? data.reviewBeforeTransfer.value
+          : this.reviewBeforeTransfer,
       occurredAt: data.occurredAt.present
           ? data.occurredAt.value
           : this.occurredAt,
@@ -3600,6 +3769,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           ..write('dedupeKey: $dedupeKey, ')
           ..write('isExcluded: $isExcluded, ')
           ..write('needsReview: $needsReview, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('possibleDuplicateId: $possibleDuplicateId, ')
+          ..write('reviewBeforeTransfer: $reviewBeforeTransfer, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
@@ -3627,6 +3799,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
     dedupeKey,
     isExcluded,
     needsReview,
+    reviewReason,
+    possibleDuplicateId,
+    reviewBeforeTransfer,
     occurredAt,
     createdAt,
     updatedAt,
@@ -3653,6 +3828,9 @@ class Transaction extends DataClass implements Insertable<Transaction> {
           other.dedupeKey == this.dedupeKey &&
           other.isExcluded == this.isExcluded &&
           other.needsReview == this.needsReview &&
+          other.reviewReason == this.reviewReason &&
+          other.possibleDuplicateId == this.possibleDuplicateId &&
+          other.reviewBeforeTransfer == this.reviewBeforeTransfer &&
           other.occurredAt == this.occurredAt &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
@@ -3677,6 +3855,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
   final Value<String?> dedupeKey;
   final Value<bool> isExcluded;
   final Value<bool> needsReview;
+  final Value<String?> reviewReason;
+  final Value<String?> possibleDuplicateId;
+  final Value<bool> reviewBeforeTransfer;
   final Value<DateTime> occurredAt;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
@@ -3700,6 +3881,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.dedupeKey = const Value.absent(),
     this.isExcluded = const Value.absent(),
     this.needsReview = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.possibleDuplicateId = const Value.absent(),
+    this.reviewBeforeTransfer = const Value.absent(),
     this.occurredAt = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
@@ -3724,6 +3908,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     this.dedupeKey = const Value.absent(),
     this.isExcluded = const Value.absent(),
     this.needsReview = const Value.absent(),
+    this.reviewReason = const Value.absent(),
+    this.possibleDuplicateId = const Value.absent(),
+    this.reviewBeforeTransfer = const Value.absent(),
     required DateTime occurredAt,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -3755,6 +3942,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Expression<String>? dedupeKey,
     Expression<bool>? isExcluded,
     Expression<bool>? needsReview,
+    Expression<String>? reviewReason,
+    Expression<String>? possibleDuplicateId,
+    Expression<bool>? reviewBeforeTransfer,
     Expression<DateTime>? occurredAt,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
@@ -3780,6 +3970,11 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       if (dedupeKey != null) 'dedupe_key': dedupeKey,
       if (isExcluded != null) 'is_excluded': isExcluded,
       if (needsReview != null) 'needs_review': needsReview,
+      if (reviewReason != null) 'review_reason': reviewReason,
+      if (possibleDuplicateId != null)
+        'possible_duplicate_id': possibleDuplicateId,
+      if (reviewBeforeTransfer != null)
+        'review_before_transfer': reviewBeforeTransfer,
       if (occurredAt != null) 'occurred_at': occurredAt,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
@@ -3806,6 +4001,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     Value<String?>? dedupeKey,
     Value<bool>? isExcluded,
     Value<bool>? needsReview,
+    Value<String?>? reviewReason,
+    Value<String?>? possibleDuplicateId,
+    Value<bool>? reviewBeforeTransfer,
     Value<DateTime>? occurredAt,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
@@ -3831,6 +4029,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
       dedupeKey: dedupeKey ?? this.dedupeKey,
       isExcluded: isExcluded ?? this.isExcluded,
       needsReview: needsReview ?? this.needsReview,
+      reviewReason: reviewReason ?? this.reviewReason,
+      possibleDuplicateId: possibleDuplicateId ?? this.possibleDuplicateId,
+      reviewBeforeTransfer: reviewBeforeTransfer ?? this.reviewBeforeTransfer,
       occurredAt: occurredAt ?? this.occurredAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
@@ -3897,6 +4098,19 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
     if (needsReview.present) {
       map['needs_review'] = Variable<bool>(needsReview.value);
     }
+    if (reviewReason.present) {
+      map['review_reason'] = Variable<String>(reviewReason.value);
+    }
+    if (possibleDuplicateId.present) {
+      map['possible_duplicate_id'] = Variable<String>(
+        possibleDuplicateId.value,
+      );
+    }
+    if (reviewBeforeTransfer.present) {
+      map['review_before_transfer'] = Variable<bool>(
+        reviewBeforeTransfer.value,
+      );
+    }
     if (occurredAt.present) {
       map['occurred_at'] = Variable<DateTime>(occurredAt.value);
     }
@@ -3933,6 +4147,9 @@ class TransactionsCompanion extends UpdateCompanion<Transaction> {
           ..write('dedupeKey: $dedupeKey, ')
           ..write('isExcluded: $isExcluded, ')
           ..write('needsReview: $needsReview, ')
+          ..write('reviewReason: $reviewReason, ')
+          ..write('possibleDuplicateId: $possibleDuplicateId, ')
+          ..write('reviewBeforeTransfer: $reviewBeforeTransfer, ')
           ..write('occurredAt: $occurredAt, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
@@ -9646,6 +9863,7 @@ typedef $$MerchantRulesTableProcessedTableManager =
     >;
 typedef $$SmsRecordsTableCreateCompanionBuilder = SmsRecordsCompanion Function({
   required String id,
+  Value<String> source,
   required String fingerprint,
   required String sender,
   Value<String?> messageBody,
@@ -9658,6 +9876,7 @@ typedef $$SmsRecordsTableCreateCompanionBuilder = SmsRecordsCompanion Function({
 });
 typedef $$SmsRecordsTableUpdateCompanionBuilder = SmsRecordsCompanion Function({
   Value<String> id,
+  Value<String> source,
   Value<String> fingerprint,
   Value<String> sender,
   Value<String?> messageBody,
@@ -9703,6 +9922,11 @@ class $$SmsRecordsTableFilterComposer
   });
   ColumnFilters<String> get id => $composableBuilder(
     column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get source => $composableBuilder(
+    column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -9786,6 +10010,11 @@ class $$SmsRecordsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get fingerprint => $composableBuilder(
     column: $table.fingerprint,
     builder: (column) => ColumnOrderings(column),
@@ -9838,6 +10067,9 @@ class $$SmsRecordsTableAnnotationComposer
   });
   GeneratedColumn<String> get id =>
       $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
 
   GeneratedColumn<String> get fingerprint => $composableBuilder(
     column: $table.fingerprint,
@@ -9932,6 +10164,7 @@ class $$SmsRecordsTableTableManager
           updateCompanionCallback:
               ({
                 Value<String> id = const Value.absent(),
+                Value<String> source = const Value.absent(),
                 Value<String> fingerprint = const Value.absent(),
                 Value<String> sender = const Value.absent(),
                 Value<String?> messageBody = const Value.absent(),
@@ -9943,6 +10176,7 @@ class $$SmsRecordsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SmsRecordsCompanion(
                 id: id,
+                source: source,
                 fingerprint: fingerprint,
                 sender: sender,
                 messageBody: messageBody,
@@ -9956,6 +10190,7 @@ class $$SmsRecordsTableTableManager
           createCompanionCallback:
               ({
                 required String id,
+                Value<String> source = const Value.absent(),
                 required String fingerprint,
                 required String sender,
                 Value<String?> messageBody = const Value.absent(),
@@ -9967,6 +10202,7 @@ class $$SmsRecordsTableTableManager
                 Value<int> rowid = const Value.absent(),
               }) => SmsRecordsCompanion.insert(
                 id: id,
+                source: source,
                 fingerprint: fingerprint,
                 sender: sender,
                 messageBody: messageBody,
@@ -10054,6 +10290,9 @@ typedef $$TransactionsTableCreateCompanionBuilder =
       Value<String?> dedupeKey,
       Value<bool> isExcluded,
       Value<bool> needsReview,
+      Value<String?> reviewReason,
+      Value<String?> possibleDuplicateId,
+      Value<bool> reviewBeforeTransfer,
       required DateTime occurredAt,
       required DateTime createdAt,
       required DateTime updatedAt,
@@ -10079,6 +10318,9 @@ typedef $$TransactionsTableUpdateCompanionBuilder =
       Value<String?> dedupeKey,
       Value<bool> isExcluded,
       Value<bool> needsReview,
+      Value<String?> reviewReason,
+      Value<String?> possibleDuplicateId,
+      Value<bool> reviewBeforeTransfer,
       Value<DateTime> occurredAt,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
@@ -10281,6 +10523,21 @@ class $$TransactionsTableFilterComposer
 
   ColumnFilters<bool> get needsReview => $composableBuilder(
     column: $table.needsReview,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get possibleDuplicateId => $composableBuilder(
+    column: $table.possibleDuplicateId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get reviewBeforeTransfer => $composableBuilder(
+    column: $table.reviewBeforeTransfer,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -10532,6 +10789,21 @@ class $$TransactionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get possibleDuplicateId => $composableBuilder(
+    column: $table.possibleDuplicateId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get reviewBeforeTransfer => $composableBuilder(
+    column: $table.reviewBeforeTransfer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
     column: $table.occurredAt,
     builder: (column) => ColumnOrderings(column),
@@ -10740,6 +11012,21 @@ class $$TransactionsTableAnnotationComposer
 
   GeneratedColumn<bool> get needsReview => $composableBuilder(
     column: $table.needsReview,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get reviewReason => $composableBuilder(
+    column: $table.reviewReason,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get possibleDuplicateId => $composableBuilder(
+    column: $table.possibleDuplicateId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get reviewBeforeTransfer => $composableBuilder(
+    column: $table.reviewBeforeTransfer,
     builder: (column) => column,
   );
 
@@ -10972,6 +11259,9 @@ class $$TransactionsTableTableManager
                 Value<String?> dedupeKey = const Value.absent(),
                 Value<bool> isExcluded = const Value.absent(),
                 Value<bool> needsReview = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> possibleDuplicateId = const Value.absent(),
+                Value<bool> reviewBeforeTransfer = const Value.absent(),
                 Value<DateTime> occurredAt = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
@@ -10995,6 +11285,9 @@ class $$TransactionsTableTableManager
                 dedupeKey: dedupeKey,
                 isExcluded: isExcluded,
                 needsReview: needsReview,
+                reviewReason: reviewReason,
+                possibleDuplicateId: possibleDuplicateId,
+                reviewBeforeTransfer: reviewBeforeTransfer,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
@@ -11020,6 +11313,9 @@ class $$TransactionsTableTableManager
                 Value<String?> dedupeKey = const Value.absent(),
                 Value<bool> isExcluded = const Value.absent(),
                 Value<bool> needsReview = const Value.absent(),
+                Value<String?> reviewReason = const Value.absent(),
+                Value<String?> possibleDuplicateId = const Value.absent(),
+                Value<bool> reviewBeforeTransfer = const Value.absent(),
                 required DateTime occurredAt,
                 required DateTime createdAt,
                 required DateTime updatedAt,
@@ -11043,6 +11339,9 @@ class $$TransactionsTableTableManager
                 dedupeKey: dedupeKey,
                 isExcluded: isExcluded,
                 needsReview: needsReview,
+                reviewReason: reviewReason,
+                possibleDuplicateId: possibleDuplicateId,
+                reviewBeforeTransfer: reviewBeforeTransfer,
                 occurredAt: occurredAt,
                 createdAt: createdAt,
                 updatedAt: updatedAt,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -19,7 +19,8 @@ final _transferCandidates = StreamProvider.autoDispose<List<LedgerTransaction>>(
 );
 
 class TransferScreen extends ConsumerStatefulWidget {
-  const TransferScreen({super.key});
+  const TransferScreen({this.match = false, super.key});
+  final bool match;
 
   @override
   ConsumerState<TransferScreen> createState() => _TransferScreenState();
@@ -28,7 +29,7 @@ class TransferScreen extends ConsumerStatefulWidget {
 class _TransferScreenState extends ConsumerState<TransferScreen> {
   final _amount = TextEditingController();
   var _date = DateTime.now();
-  var _link = false;
+  late bool _link = widget.match;
   var _busy = false;
   String? _from;
   String? _to;
@@ -109,6 +110,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
       (entry) =>
           entry.status == 'posted' &&
           !entry.isExcluded &&
+          entry.reviewReason != 'Choose account' &&
           entry.transferGroupId == null,
     );
     final debit = eligible.where((entry) => entry.id == _debit).firstOrNull;
@@ -120,7 +122,8 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
           if (entry.direction == TransactionDirection.income &&
               entry.accountId != debit.accountId &&
               entry.amountPaise == debit.amountPaise &&
-              entry.occurredAt.difference(debit.occurredAt).inHours.abs() <= 72)
+              entry.occurredAt.difference(debit.occurredAt).abs() <=
+                  const Duration(hours: 72))
             entry.id: label(entry),
     };
     final canSave = _link
@@ -134,6 +137,7 @@ class _TransferScreenState extends ConsumerState<TransferScreen> {
         padding: const EdgeInsets.all(20),
         children: [
           SegmentedButton<bool>(
+            showSelectedIcon: false,
             segments: const [
               ButtonSegment(value: false, label: Text('Record transfer')),
               ButtonSegment(value: true, label: Text('Match entries')),

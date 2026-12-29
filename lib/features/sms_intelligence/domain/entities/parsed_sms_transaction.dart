@@ -17,6 +17,9 @@ class ParsedSmsTransaction {
     this.merchant,
     this.reference,
     this.ignoreReason,
+    this.occurredAt,
+    this.reason,
+    this.creditCard = false,
   });
 
   final RawSms raw;
@@ -31,6 +34,9 @@ class ParsedSmsTransaction {
   final String status;
   final double confidence;
   final String? ignoreReason;
+  final DateTime? occurredAt;
+  final String? reason;
+  final bool creditCard;
 
   bool get shouldCreateTransaction =>
       disposition == SmsParseDisposition.parsed &&

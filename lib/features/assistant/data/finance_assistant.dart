@@ -88,7 +88,7 @@ class FinanceAssistant {
       range = selected;
     }
     if (!RegExp(
-      r'spend|spent|expense|income|cash flow|summary|merchant|earning|compare|category|insight',
+      r'spend|spent|expense|income|cash flow|summary|summari[sz]e|merchant|earning|compare|category|insight',
     ).hasMatch(query)) {
       return (
         text: 'Try asking about spending, income, top merchants, budgets, or recurring payments. Choose a period in Home or say “last month”.',
@@ -137,20 +137,36 @@ class FinanceAssistant {
             endExclusive: lastMonth.endExclusive,
           )
           .first;
-      final previous = category == null
+      final incomeQuery = query.contains('income') || query.contains('earning');
+      final previous = incomeQuery
+          ? earlier.incomePaise
+          : category == null
           ? earlier.expensePaise
           : earlier.categories
                     .where((row) => row.categoryId == category.id)
                     .firstOrNull
                     ?.amountPaise ??
                 0;
-      info['previous_month_expense_paise'] = previous;
+      info[incomeQuery
+              ? 'previous_month_income_paise'
+              : 'previous_month_expense_paise'] =
+          previous;
       response =
-          '${category?.name ?? 'Spending'}: ${MoneyFormatter.format(amount)} this month and ${MoneyFormatter.format(previous)} last month.';
+          '${incomeQuery ? 'Income' : category?.name ?? 'Spending'}: ${MoneyFormatter.format(incomeQuery ? summary.incomePaise : amount)} this month and ${MoneyFormatter.format(previous)} last month.';
     } else if (query.contains('merchant')) {
       final entries = db.transactions;
       final merchants = db.merchants;
-      final spending = entries.amountPaise.sum();
+      final adjustment =
+          entries.direction.equals('refund') &
+          entries.originalTransactionId.isNotNull();
+      final spending = adjustment
+          .caseMatch<int>(
+            when: {
+              const Constant(true): entries.amountPaise * const Constant(-1),
+            },
+            orElse: entries.amountPaise,
+          )
+          .sum();
       final rows =
           await (db.select(merchants).join([
                   innerJoin(
@@ -161,7 +177,7 @@ class FinanceAssistant {
                 ])
                 ..addColumns([spending])
                 ..where(
-                  entries.direction.equals('expense') &
+                  (entries.direction.equals('expense') | adjustment) &
                       entries.status.equals('posted') &
                       entries.needsReview.equals(false) &
                       entries.isExcluded.equals(false) &

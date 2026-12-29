@@ -94,7 +94,18 @@ class TransactionFiles {
           continue;
         }
         final amount = int.tryParse(field('amount_paise').trim());
-        final date = DateTime.tryParse(field('date').trim())?.toLocal();
+        final rawDate = field('date').trim();
+        final parts = RegExp(r'^(\d{4})-?(\d{2})-?(\d{2})(?:$|[T ])')
+            .firstMatch(rawDate);
+        final date = DateTime.tryParse(rawDate)?.toLocal();
+        if (parts == null ||
+            !validDay(
+              int.parse(parts[1]!),
+              int.parse(parts[2]!),
+              int.parse(parts[3]!),
+            )) {
+          throw FormatException('Invalid calendar date in row ${index + 1}.');
+        }
         final description = _unquote(field('description')).trim();
         if (amount == null ||
             amount <= 0 ||
@@ -127,6 +138,16 @@ class TransactionFiles {
                   row.kind == (direction == 'expense' ? 'expense' : 'income'),
             )
             .firstOrNull;
+        final state = field('status').trim().toLowerCase();
+        final exclude = field('excluded').trim().toLowerCase();
+        if (!['', 'posted', 'pending', 'reversed', 'failed'].contains(state) ||
+            !['', '1', '0', 'true', 'false', 'yes', 'no'].contains(exclude)) {
+          throw FormatException(
+            'Unknown status or exclusion in row ${index + 1}.',
+          );
+        }
+        final status = state.isEmpty ? 'posted' : state;
+        final note = _unquote(field('note'));
         final incomingId = field('id').trim();
         final digest = sha256.convert(
           utf8.encode(
@@ -136,6 +157,9 @@ class TransactionFiles {
               amount,
               description,
               account.id,
+              if (note.isNotEmpty) note,
+              if (category != null) category.id,
+              if (status != "posted") status,
             ]),
           ),
         );
@@ -151,12 +175,27 @@ class TransactionFiles {
           skipped++;
           continue;
         }
-        final state = field('status').trim();
-        final status =
-            ['posted', 'pending', 'reversed', 'failed'].contains(state)
-            ? state
-            : 'posted';
-        final note = _unquote(field('note'));
+        final excluded =
+            ['1', 'true', 'yes'].contains(exclude) || status != 'posted';
+        final day = DateTime(date.year, date.month, date.day);
+        final tx = db.transactions;
+        final matches = excluded
+            ? <Transaction>[]
+            : await (db.select(tx)..where(
+                    (r) =>
+                        r.accountId.equals(account.id) &
+                        r.amountPaise.equals(amount) &
+                        r.direction.equals(direction) &
+                        r.source.equals('csv').not() &
+                        r.status.equals('posted') &
+                        r.isExcluded.equals(false) &
+                        r.occurredAt.isBiggerOrEqualValue(day) &
+                        r.occurredAt.isSmallerThanValue(
+                          DateTime(date.year, date.month, date.day + 1),
+                        ),
+                  ))
+                  .get();
+        final unknown = name.isNotEmpty && account.name.toLowerCase() != name;
         final now = DateTime.now();
         await db
             .into(db.transactions)
@@ -170,8 +209,19 @@ class TransactionFiles {
                 description: description,
                 status: Value(status),
                 source: const Value('csv'),
-                isExcluded: Value(
-                  field('excluded') == '1' || status != 'posted',
+                isExcluded: Value(excluded),
+                needsReview: Value(
+                  !excluded && (unknown || matches.isNotEmpty),
+                ),
+                reviewReason: Value(
+                  unknown
+                      ? 'Choose account'
+                      : matches.isNotEmpty
+                      ? 'Possible duplicate'
+                      : null,
+                ),
+                possibleDuplicateId: Value(
+                  matches.length == 1 ? matches.single.id : null,
                 ),
                 occurredAt: date,
                 note: Value(note.isEmpty ? null : note),
@@ -183,6 +233,11 @@ class TransactionFiles {
       }
       return (imported: imported, skipped: skipped);
     });
+  }
+
+  static bool validDay(int y, int m, int d) {
+    final value = DateTime(y, m, d);
+    return value.year == y && value.month == m && value.day == d;
   }
 
   static final _formula = RegExp(r"^[=+@\-'\t\r\n]");

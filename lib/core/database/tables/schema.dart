@@ -59,6 +59,8 @@ class MerchantRules extends Table {
 
 class SmsRecords extends Table {
   TextColumn get id => text()();
+  // Ledger evidence from SMS, mail, notifications and statements.
+  TextColumn get source => text().withDefault(const Constant('sms'))();
   TextColumn get fingerprint => text().unique()();
   TextColumn get sender => text()();
   TextColumn get messageBody => text().nullable()();
@@ -95,6 +97,10 @@ class Transactions extends Table {
   TextColumn get dedupeKey => text().nullable().unique()();
   BoolColumn get isExcluded => boolean().withDefault(const Constant(false))();
   BoolColumn get needsReview => boolean().withDefault(const Constant(false))();
+  TextColumn get reviewReason => text().nullable()();
+  TextColumn get possibleDuplicateId => text().nullable()();
+  BoolColumn get reviewBeforeTransfer =>
+      boolean().withDefault(const Constant(false))();
   DateTimeColumn get occurredAt => dateTime()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();

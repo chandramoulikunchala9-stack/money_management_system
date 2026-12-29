@@ -12,15 +12,15 @@ across the dashboard, analytics, budgets, and assistant summaries.
 ## Color roles
 
 - Brand / primary: `#064E3B`
-- Primary container: `#D1FAE5`
-- Income / positive: `#10B981`
-- Expense / destructive: `#EF4444`
+- Primary container: `#D7F4E7`
+- Income / positive: `#00765B`
+- Expense / destructive: `#BA3E40`
 - Warning: `#D97706`
 - Light background: `#F8FAFC`
 - Light surface: `#FFFFFF`
 - Dark background: `#0F172A`
 - Dark surface: `#172033`
-- Outline: `#CBD5E1`
+- Outline: `#DDE7E4`
 
 Colors are consumed through Material color roles. Raw values belong only in
 theme construction and chart palettes. Income and expense always pair color
@@ -42,8 +42,10 @@ settings use sections and dividers instead of nested cards.
 
 ## Navigation and layout
 
-Compact phones use a five-destination Material navigation bar: Home,
-Transactions, Plan, Insights, and More. Expanded widths use a navigation rail.
+Compact phones use Home, Activity, Plan, Insights and More. Activity opens
+the transaction list. Expanded widths use a scrollable navigation rail.
+Home and More both lead to Import & sync. Unresolved entries stay out of
+totals and show a review action. Transaction details list matching sources.
 Top app bars provide context, the system Back gesture always works, and a
 single FAB appears only where a screen has one dominant creation action.
 

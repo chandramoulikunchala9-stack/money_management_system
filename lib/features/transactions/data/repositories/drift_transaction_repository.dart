@@ -73,10 +73,15 @@ class DriftTransactionRepository implements TransactionRepository {
                 note: Value(_clean(draft.note)),
                 isExcluded: Value(draft.isExcluded),
                 needsReview: const Value(false),
+                possibleDuplicateId: const Value(null),
+                reviewReason: const Value(null),
                 occurredAt: Value(draft.occurredAt),
                 updatedAt: Value(DateTime.now()),
               ),
             );
+        await (_database.delete(
+          _database.syncState,
+        )..where((r) => r.key.equals('category:$id'))).go();
         if (before.merchantId != null &&
             before.merchantName != null &&
             draft.categoryId != null &&
@@ -93,7 +98,11 @@ class DriftTransactionRepository implements TransactionRepository {
                     pattern: before.merchantName!,
                     categoryId: draft.categoryId!,
                     merchantId: Value(before.merchantId),
-                    matchType: const Value('learned'),
+                    matchType: Value(
+                      draft.direction == TransactionDirection.expense
+                          ? 'chosen'
+                          : 'learned',
+                    ),
                   ),
                 );
           }
@@ -178,12 +187,18 @@ class DriftTransactionRepository implements TransactionRepository {
     return LedgerTransaction(
       id: transaction.id,
       accountId: transaction.accountId,
-      accountName: account.name,
+      accountName:
+          transaction.needsReview &&
+              transaction.reviewReason == 'Choose account'
+          ? 'Unassigned'
+          : account.name,
       categoryId: transaction.categoryId,
       categoryName: category?.name,
       categoryColorValue: category?.colorValue,
       merchantId: transaction.merchantId,
       merchantName: merchant?.displayName,
+      reviewReason: transaction.reviewReason,
+      possibleDuplicateId: transaction.possibleDuplicateId,
       transferAccountId: transaction.transferAccountId,
       transferGroupId: transaction.transferGroupId,
       amountPaise: transaction.amountPaise,
@@ -202,6 +217,9 @@ class DriftTransactionRepository implements TransactionRepository {
   void _validate(TransactionDraft draft) {
     if (draft.amountPaise <= 0) {
       throw const FormatException('Enter an amount greater than zero.');
+    }
+    if (draft.description.trim().length > 240) {
+      throw const FormatException('Use up to 240 characters.');
     }
     if (draft.description.trim().isEmpty) {
       throw const FormatException('Description is required.');

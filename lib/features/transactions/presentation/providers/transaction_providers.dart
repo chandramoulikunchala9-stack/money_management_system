@@ -30,6 +30,26 @@ final transactionsProvider = StreamProvider<List<LedgerTransaction>>((ref) {
   return ref.watch(transactionRepositoryProvider).watchAll(filter);
 });
 
-final transactionProvider = FutureProvider.family<LedgerTransaction?, String>(
-  (ref, id) => ref.watch(transactionRepositoryProvider).getById(id),
-);
+final transactionProvider = FutureProvider.autoDispose
+    .family<LedgerTransaction?, String>((ref, id) async {
+      final db = ref.watch(databaseProvider);
+      final hold = ref.keepAlive();
+      final updates = db.tableUpdates().listen((tables) {
+        if (tables.any(
+          (change) => const {
+            'transactions',
+            'accounts',
+            'categories',
+            'merchants',
+          }.contains(change.table),
+        )) {
+          ref.invalidateSelf();
+        }
+      });
+      ref.onDispose(updates.cancel);
+      try {
+        return await ref.watch(transactionRepositoryProvider).getById(id);
+      } finally {
+        hold.close();
+      }
+    });

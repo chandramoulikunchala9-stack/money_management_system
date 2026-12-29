@@ -13,6 +13,14 @@ class SmsImportSummary {
   final int ignored;
   final int needsReview;
 
+  SmsImportSummary combine(SmsImportSummary other) => SmsImportSummary(
+    scanned: scanned + other.scanned,
+    imported: imported + other.imported,
+    duplicates: duplicates + other.duplicates,
+    ignored: ignored + other.ignored,
+    needsReview: needsReview + other.needsReview,
+  );
+
   SmsImportSummary add(SmsImportOutcome outcome) => SmsImportSummary(
     scanned: scanned + 1,
     imported: imported + (outcome.imported ? 1 : 0),

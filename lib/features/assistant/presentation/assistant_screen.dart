@@ -1,10 +1,12 @@
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/core/database/app_database.dart';
 import 'package:money_matters/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:money_matters/features/assistant/data/finance_assistant.dart';
 import 'package:money_matters/shared/providers/database_provider.dart';
+
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
 
 class AssistantScreen extends ConsumerStatefulWidget {
   const AssistantScreen({super.key});
@@ -123,6 +125,11 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                 padding: const EdgeInsets.all(20),
                 children: [
                   if (_messages.isEmpty) ...[
+                    const Align(
+                      alignment: Alignment.centerLeft,
+                      child: Glyph(Icons.auto_awesome_outlined),
+                    ),
+                    const SizedBox(height: 14),
                     Text(
                       'Ask about your money',
                       style: Theme.of(context).textTheme.headlineSmall,
@@ -132,21 +139,28 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       'Answers use your ledger and the date range selected in Home.',
                     ),
                     const SizedBox(height: 16),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final prompt in [
-                          'Summarize this month',
-                          'Compare food spending with last month',
-                          'How are my budgets doing?',
-                          'Show recurring payments',
-                        ])
-                          ActionChip(
-                            label: Text(prompt),
-                            onPressed: () => _send(prompt),
-                          ),
-                      ],
+                    Panel(
+                      child: Column(
+                        children: [
+                          for (final prompt in [
+                            'Summarize this month',
+                            'Compare food spending with last month',
+                            'How are my budgets doing?',
+                            'Show recurring payments',
+                          ])
+                            ListTile(
+                              title: Text(
+                                prompt,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              trailing: const Icon(
+                                Icons.north_east_rounded,
+                                size: 18,
+                              ),
+                              onTap: () => _send(prompt),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                   for (final item in _messages)
@@ -195,7 +209,8 @@ class _AssistantScreenState extends ConsumerState<AssistantScreen> {
                       onSubmitted: _send,
                     ),
                   ),
-                  IconButton(
+                  const SizedBox(width: 8),
+                  IconButton.filled(
                     tooltip: 'Send question',
                     onPressed: _busy ? null : () => _send(_input.text),
                     icon: const Icon(Icons.send_outlined),

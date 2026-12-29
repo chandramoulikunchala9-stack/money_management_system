@@ -31,6 +31,8 @@ dependencies:
   flutter:
     sdk: flutter
 
+  material_ui: ^1.12.0
+  html: ^0.15.7
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.5
   drift: ^2.35.4

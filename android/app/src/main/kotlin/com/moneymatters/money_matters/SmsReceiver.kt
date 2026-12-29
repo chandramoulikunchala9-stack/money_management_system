@@ -17,6 +17,10 @@ class SmsReceiver : BroadcastReceiver() {
             "body" to parts.joinToString(separator = "") { it.messageBody ?: "" },
             "receivedAtMillis" to parts.minOf { it.timestampMillis },
         )
-        SmsChannel.publish(message)
+        val text = message["body"].toString()
+        if (!SmsChannel.publish(message) && FinanceNotifications.currency.containsMatchIn(text) &&
+            FinanceNotifications.payment.containsMatchIn(text) && !FinanceNotifications.privateCode.containsMatchIn(text)) {
+            PaymentJob.schedule(context)
+        }
     }
 }

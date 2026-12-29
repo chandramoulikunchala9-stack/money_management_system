@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 class AppShell extends StatelessWidget {
@@ -36,6 +36,7 @@ class AppShell extends StatelessWidget {
               child: Row(
                 children: [
                   NavigationRail(
+                    scrollable: true,
                     selectedIndex: navigationShell.currentIndex,
                     onDestinationSelected: _select,
                     labelType: constraints.maxWidth >= 1080
@@ -79,7 +80,9 @@ class AppShell extends StatelessWidget {
                 NavigationDestination(
                   icon: Icon(destination.icon),
                   selectedIcon: Icon(destination.selectedIcon),
-                  label: destination.label,
+                  label: destination.label == 'Transactions'
+                      ? 'Activity'
+                      : destination.label,
                 ),
             ],
           ),

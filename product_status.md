@@ -1,22 +1,20 @@
 # Money Matters — Product Status
 
-Last updated: 2026-12-01 (Asia/Calcutta)
+Last updated: 2026-12-20 (Asia/Kolkata)
 
 ## Current state
 
-**Overall:** App features are implemented. Android device and release verification are in progress.
+Android debug build verified with the SDK signing and manifest tools.
+Static analysis is clean. All 78 Flutter tests pass, including the original
+review regressions, multi-source matching, v1 database migration, and compact
+and landscape navigation. Money Matters Preview installed alongside the original app. Live payment and notification delivery still need handset checks.
 
-**Roadmap progress:** 32 / 39 tasks complete
-
-**Active slice:** Isolated Android integration test and release verification
-
-This file is the handoff source for other agents. Update it in the same commit
-as every completed feature. A task is complete only when its implementation,
-tests, documentation, and static analysis pass.
+See [Import and review](docs/IMPORTS.md) for setup, supported formats and
+the Android OAuth registration that direct Gmail sync requires.
 
 ## Architecture decisions
 
-- Android-only Flutter application; Kotlin is used for SMS platform code.
+- Android-only Flutter application with Kotlin for SMS, notification access, Google authorization and PDF text extraction.
 - Feature-first Clean Architecture with Riverpod providers and GoRouter.
 - Drift/SQLite is the local source of truth; money is stored in integer paise.
 - The core product is offline-first. Cloud AI is optional and disabled by
@@ -40,11 +38,11 @@ tests, documentation, and static analysis pass.
 ### Phase 2 — SMS Intelligence
 
 - [x] P2.1 Native Android SMS integration and APK packaging
-- [ ] P2.2 Historical SMS scanning
+- [x] P2.2 Historical SMS scanning and cursor tests
 - [x] P2.3 Bank-specific parsing rules
 - [x] P2.4 Duplicate detection
 - [x] P2.5 Automatic transaction categorization
-- [ ] P2.6 Live SMS processing
+- [ ] P2.6 Live SMS processing (implemented, handset check pending)
 - [x] P2.7 Transaction review workflow
 
 ### Phase 3 — Advanced Finance Management
@@ -83,6 +81,16 @@ tests, documentation, and static analysis pass.
 - [x] P6.5 Privacy policy draft
 - [ ] P6.6 Signed release APK / AAB
 
+### Import and interface update
+
+- [x] Multi-source matching, source history and uncertain payment review
+- [x] SMS history pagination and Android notification queue
+- [x] Gmail read-only integration and manual email alerts
+- [x] Bank CSV and text PDF preview with running balance checks
+- [x] Light and dark layouts, compact navigation and account restore
+- [ ] Owner OAuth registration and live consent tests
+- [ ] Real-device notification delivery and sample statement checks
+
 ## Known external gates
 
 - A public Play Store release needs the owner’s Play Console account, SMS
@@ -111,12 +119,15 @@ tests, documentation, and static analysis pass.
 | 2026-12-01 | Assistant, approved aggregates, local classification, and opt-in cloud explanations | Local tests pass. Provider requests require a user API key. | `48e3860` |
 | 2026-12-01 | Android release configuration, Play Console declaration guide, and privacy policy | Prepared. Store submission and signing require publisher inputs. | `db2e851` |
 | 2026-12-01 | App lock, privacy controls, category creation, encrypted backup, CSV, PDF, and balance optimization | File and finance tests pass. Android lock prompt remains to be verified. | this commit |
+| 2026-12-20 | Multi-source imports, ledger corrections and interface refresh | Flutter suite and debug build verified. Device checks pending. | Workspace |
+
+## Payment accuracy
+
+Loan offers, scheduling notices and mandate registrations are filtered before posting. The app supports an optional audit of old SMS, account links, local payee rules, an in-app category picker and event-triggered Android reminders. See [Import and review](docs/IMPORTS.md) for the opt-in controls.
 
 ## Next handoff
 
-The Android debug APK built and its signature and SMS permissions were
-verified with Android build tools. ADB detected a connected Android phone.
-The isolated integration test uses a separate application ID and an in-memory
-ledger. Run it before the final debug rebuild. See
-[Android release guide](docs/ANDROID_RELEASE.md) for consented SMS, biometric,
-and production signing checks.
+Run the isolated integration test on a connected Android target. The test uses
+a separate application ID and an in-memory ledger. Validate each opt-in
+source with synthetic alerts, then follow the [Android release guide](docs/ANDROID_RELEASE.md)
+for device authentication, store permissions and production signing.

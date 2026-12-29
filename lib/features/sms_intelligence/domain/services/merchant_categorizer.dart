@@ -3,6 +3,8 @@ import 'package:money_matters/core/database/app_database.dart';
 import 'package:money_matters/features/sms_intelligence/domain/entities/parsed_sms_transaction.dart';
 import 'package:money_matters/features/transactions/domain/entities/ledger_transaction.dart';
 
+import 'package:money_matters/features/sms_intelligence/domain/services/payment_identity.dart';
+
 class MerchantCategorizer {
   MerchantCategorizer(this._database);
 
@@ -17,18 +19,35 @@ class MerchantCategorizer {
               ..orderBy([(table) => OrderingTerm.desc(table.priority)]))
             .get();
     final merchant = parsed.merchant?.trim().toLowerCase();
+    final ai = await _database.select(_database.aiSettings).getSingle();
+    final kind = parsed.direction?.isCredit == true ? 'income' : 'expense';
+    if (merchant != null && ai.onDeviceEnabled) {
+      for (final rule in rules.where(
+        (r) => r.matchType == 'chosen' || r.matchType == 'learned',
+      )) {
+        if (PaymentIdentity.merchantKey(rule.pattern) !=
+            PaymentIdentity.merchantKey(merchant)) {
+          continue;
+        }
+        final c =
+            await (_database.select(_database.categories)..where(
+                  (c) => c.id.equals(rule.categoryId) & c.kind.equals(kind),
+                ))
+                .getSingleOrNull();
+        if (c != null) return c.id;
+      }
+    }
     for (final rule in rules) {
       final matches = switch (rule.matchType) {
         'exact' => merchant == rule.pattern.toLowerCase().trim(),
         'regex' => _safeRegex(rule.pattern, searchable),
-        'learned' => false,
+        'chosen' || 'learned' => false,
         _ => searchable.contains(rule.pattern.toLowerCase()),
       };
       if (matches) return rule.categoryId;
     }
 
-    final ai = await _database.select(_database.aiSettings).getSingle();
-    if (merchant != null && ai.onDeviceEnabled) {
+    if (merchant != null && !merchant.contains('@') && ai.onDeviceEnabled) {
       final tokens = _tokens(merchant);
       final scores = <String, double>{};
       for (final sample in rules.where((rule) => rule.matchType == 'learned')) {

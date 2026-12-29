@@ -1,7 +1,9 @@
 import 'dart:typed_data';
 
+import 'package:go_router/go_router.dart';
+import 'package:money_matters/features/shell/presentation/finance_widgets.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:money_matters/features/analytics/presentation/providers/analytics_providers.dart';
 import 'package:money_matters/features/data_management/data/pdf_report.dart';
@@ -194,39 +196,60 @@ class _DataScreenState extends ConsumerState<DataScreen> {
       padding: const EdgeInsets.all(20),
       children: [
         if (_busy) const LinearProgressIndicator(),
-        Text('Encrypted backup', style: Theme.of(context).textTheme.titleLarge),
-        _tile(
-          'Save backup',
-          'Protect your accounts, ledger, and plans with a passphrase.',
-          Icons.backup_outlined,
-          _exportBackup,
+        const BlockTitle('Encrypted backup'),
+        Panel(
+          child: Column(
+            children: [
+              _tile(
+                'Save backup',
+                'Protect your accounts, ledger, and plans with a passphrase.',
+                Icons.backup_outlined,
+                _exportBackup,
+              ),
+              _tile(
+                'Restore backup',
+                'Replace your local ledger from a Money Matters backup.',
+                Icons.restore,
+                _restore,
+              ),
+            ],
+          ),
         ),
-        _tile(
-          'Restore backup',
-          'Replace your local ledger from a Money Matters backup.',
-          Icons.restore,
-          _restore,
+        const BlockTitle('Bank statements'),
+        Panel(
+          child: MenuRow(
+            Icons.account_balance_outlined,
+            'Match a bank statement',
+            'Review a bank CSV or PDF before saving.',
+            _busy ? null : () => context.push('/more/statement'),
+          ),
         ),
-        const SizedBox(height: 20),
-        Text('Financial files', style: Theme.of(context).textTheme.titleLarge),
+        const BlockTitle('Financial files'),
         const Text('CSV and PDF files are readable wherever you save them.'),
-        _tile(
-          'Export transactions to CSV',
-          'Save a spreadsheet-ready ledger.',
-          Icons.table_view_outlined,
-          _exportCsv,
-        ),
-        _tile(
-          'Import transactions from CSV',
-          'Use date, direction, amount_paise and description columns.',
-          Icons.upload_file_outlined,
-          _importCsv,
-        ),
-        _tile(
-          'Export financial report to PDF',
-          'Summarize the date range selected in Home.',
-          Icons.picture_as_pdf_outlined,
-          _exportPdf,
+        const SizedBox(height: 10),
+        Panel(
+          child: Column(
+            children: [
+              _tile(
+                'Export transactions to CSV',
+                'Save a spreadsheet-ready ledger.',
+                Icons.table_view_outlined,
+                _exportCsv,
+              ),
+              _tile(
+                'Import transactions from CSV',
+                'Use date, direction, amount_paise and description columns.',
+                Icons.upload_file_outlined,
+                _importCsv,
+              ),
+              _tile(
+                'Export financial report to PDF',
+                'Summarize the date range selected in Home.',
+                Icons.picture_as_pdf_outlined,
+                _exportPdf,
+              ),
+            ],
+          ),
         ),
       ],
     ),
@@ -237,12 +260,5 @@ class _DataScreenState extends ConsumerState<DataScreen> {
     String subtitle,
     IconData icon,
     Future<String?> Function() action,
-  ) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    enabled: !_busy,
-    leading: Icon(icon),
-    title: Text(title),
-    subtitle: Text(subtitle),
-    onTap: () => _run(action),
-  );
+  ) => MenuRow(icon, title, subtitle, _busy ? null : () => _run(action));
 }

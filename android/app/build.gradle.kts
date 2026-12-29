@@ -6,9 +6,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+dependencies {
+    implementation("com.google.android.gms:play-services-auth:21.1.0")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
+}
+
 val releaseSigning = Properties()
 val releaseSigningFile = rootProject.file("key.properties")
 val flutterTarget = providers.gradleProperty("target").getOrElse("")
+val previewBuild = providers.gradleProperty("moneyMattersPreview").orNull == "true"
 val isolatedIntegrationBuild =
     providers.gradleProperty("moneyMattersIntegration").orNull == "true" ||
         flutterTarget.replace('\\', '/').split('/').any { segment ->
@@ -31,6 +37,8 @@ android {
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.moneymatters.money_matters"
+        manifestPlaceholders["appLabel"] = "Money Matters"
+        manifestPlaceholders["alertLabel"] = "Money Matters payment alerts"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -57,6 +65,10 @@ android {
         debug {
             if (isolatedIntegrationBuild) {
                 applicationIdSuffix = ".integration"
+            } else if (previewBuild) {
+                applicationIdSuffix = ".preview"
+                manifestPlaceholders["appLabel"] = "Money Matters Preview"
+                manifestPlaceholders["alertLabel"] = "Money Matters Preview payment alerts"
             }
         }
         release {

@@ -4,6 +4,7 @@ class RawSms {
     required this.sender,
     required this.body,
     required this.receivedAt,
+    this.source = 'sms',
   });
 
   factory RawSms.fromMap(Map<Object?, Object?> map) => RawSms(
@@ -15,6 +16,7 @@ class RawSms {
     ),
   );
 
+  final String source;
   final String id;
   final String sender;
   final String body;

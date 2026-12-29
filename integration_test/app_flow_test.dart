@@ -1,5 +1,5 @@
 import 'package:drift/native.dart';
-import 'package:flutter/material.dart' hide LockState;
+import 'package:material_ui/material_ui.dart' hide LockState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -35,9 +35,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('Net cash flow'), findsOneWidget);
-    await tester.tap(
-      find.widgetWithText(NavigationDestination, 'Transactions'),
-    );
+    await tester.tap(find.widgetWithText(NavigationDestination, 'Activity'));
     await tester.pumpAndSettle();
     await tester.tap(find.widgetWithText(FloatingActionButton, 'Add'));
     await tester.pumpAndSettle();

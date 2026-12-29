@@ -53,6 +53,8 @@ class LedgerTransaction {
     this.merchantName,
     this.note,
     this.externalReference,
+    this.reviewReason,
+    this.possibleDuplicateId,
     this.transferAccountId,
     this.transferGroupId,
   });
@@ -65,6 +67,8 @@ class LedgerTransaction {
   final int? categoryColorValue;
   final String? merchantId;
   final String? merchantName;
+  final String? reviewReason;
+  final String? possibleDuplicateId;
   final String? transferAccountId;
   final String? transferGroupId;
   final int amountPaise;

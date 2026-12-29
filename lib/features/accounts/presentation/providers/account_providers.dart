@@ -12,6 +12,26 @@ final accountsProvider = StreamProvider<List<LedgerAccount>>(
   (ref) => ref.watch(accountRepositoryProvider).watchAll(),
 );
 
-final accountProvider = FutureProvider.family<LedgerAccount?, String>(
-  (ref, id) => ref.watch(accountRepositoryProvider).getById(id),
-);
+final accountProvider = FutureProvider.autoDispose
+    .family<LedgerAccount?, String>((ref, id) async {
+      final db = ref.watch(databaseProvider);
+      final hold = ref.keepAlive();
+      final updates = db.tableUpdates().listen((tables) {
+        if (tables.any(
+          (change) => const {
+            'transactions',
+            'accounts',
+            'categories',
+            'merchants',
+          }.contains(change.table),
+        )) {
+          ref.invalidateSelf();
+        }
+      });
+      ref.onDispose(updates.cancel);
+      try {
+        return await ref.watch(accountRepositoryProvider).getById(id);
+      } finally {
+        hold.close();
+      }
+    });
